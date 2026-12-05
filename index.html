@@ -115,6 +115,24 @@
             <p class="empty" id="ex-price-empty" hidden></p>
           </figure>
         </div>
+
+        <h3 class="sub-head">Compare two places</h3>
+        <p class="note" id="ex-cmp-note"></p>
+        <div class="controls">
+          <label for="ex-cmp-a">First place
+            <select id="ex-cmp-a"></select>
+          </label>
+          <label for="ex-cmp-b">Second place
+            <select id="ex-cmp-b"></select>
+          </label>
+        </div>
+        <div id="ex-cmp-table" aria-live="polite"></div>
+        <figure class="chart-figure">
+          <h3 class="chart-title" id="ex-cmp-title">Median sale price by month</h3>
+          <p class="chart-sub">A month with no sale in a place leaves a gap in its line.</p>
+          <div class="chart" id="ex-cmp-chart" role="img" aria-labelledby="ex-cmp-title"></div>
+          <p class="empty" id="ex-cmp-empty" hidden></p>
+        </figure>
       </section>
 
       <section class="question" id="q1">
@@ -336,6 +354,7 @@
   <script src="js/explore-features.js"></script>
   <script src="js/explore-ranges.js"></script>
   <script src="js/explore-map.js"></script>
+  <script src="js/explore-compare.js"></script>
   <script>App.start();</script>
 </body>
 </html>

@@ -197,6 +197,13 @@ h1, h2, h3 { line-height: 1.25; }
 .leaflet-tooltip-top::before { border-top-color: var(--border); }
 @media (max-width: 600px) { .map { height: 320px; } }
 
+/* Comparison table */
+table.cmp th[scope="row"] { text-align: left; color: var(--text); font-weight: 400; white-space: normal; }
+table.cmp thead th { color: var(--text); white-space: normal; }
+table.cmp td { font-weight: 700; }
+.cell-sub { display: block; font-weight: 400; font-size: 0.8rem; color: var(--text-muted); }
+.swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; margin-right: 0.35rem; }
+
 /* Charts */
 .chart-figure { margin: 1rem 0 0.5rem; }
 .chart-title { font-size: 1.02rem; margin: 0; }
