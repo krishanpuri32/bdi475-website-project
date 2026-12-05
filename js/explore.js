@@ -123,8 +123,8 @@
         Explore.set({ priceMin: App.readNumber("ex-pmin"), priceMax: App.readNumber("ex-pmax") });
       });
     });
-    $("ex-reset").addEventListener("click", Explore.reset);
-    $("ex-empty-reset").addEventListener("click", Explore.reset);
+    $("ex-reset").addEventListener("click", function () { Explore.reset(); });
+    $("ex-empty-reset").addEventListener("click", function () { Explore.reset(); });
   });
 
   // Controls follow the state (after a reset, a map click or a shared link).
