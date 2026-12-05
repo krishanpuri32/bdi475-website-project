@@ -60,11 +60,21 @@
           <label for="ex-pmax">Maximum price ($)
             <input type="number" id="ex-pmax" min="0" step="1000" placeholder="No maximum" inputmode="numeric">
           </label>
+          <label for="ex-garage">Garage
+            <select id="ex-garage"></select>
+          </label>
+          <label for="ex-basement">Basement
+            <select id="ex-basement"></select>
+          </label>
+          <label for="ex-fireplace">Fireplace
+            <select id="ex-fireplace"></select>
+          </label>
           <div class="filter-actions">
             <button type="button" class="btn" id="ex-reset">Reset filters</button>
           </div>
         </div>
         <p class="note" id="ex-price-note" aria-live="polite"></p>
+        <p class="note" id="ex-feature-note"></p>
 
         <p class="answer" id="ex-summary" aria-live="polite"></p>
         <div class="empty" id="ex-empty" hidden>
@@ -304,6 +314,7 @@
   <script src="js/app.js"></script>
   <script src="js/questions.js"></script>
   <script src="js/explore.js"></script>
+  <script src="js/explore-features.js"></script>
   <script>App.start();</script>
 </body>
 </html>
