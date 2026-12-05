@@ -181,10 +181,10 @@
                     labelLayout: { dx: 4 } });
     }
     App.draw(id, {
-      grid: { left: 4, right: 12, top: 26, bottom: 40, containLabel: true },
+      grid: { left: 12, right: 12, top: 26, bottom: 40, containLabel: true },
       tooltip: { trigger: "item", formatter: function (p) { return rows[p.dataIndex].tip; } },
       xAxis: App.valueAxis(cfg.axisName, cfg.axisFormat, {
-        min: hasNegative ? lo - pad : 0, max: hi + pad,
+        min: hasNegative ? lo - pad : 0, max: hi + pad, splitNumber: narrow ? 3 : 5,
         axisLabel: { color: t.muted, formatter: cfg.axisFormat, hideOverlap: true, showMinLabel: !hasNegative, showMaxLabel: false }
       }),
       yAxis: App.categoryAxis(rows.map(function (r) { return r.label; }), {

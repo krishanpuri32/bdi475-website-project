@@ -13,6 +13,9 @@
     <div class="wrap">
       <p class="site-title"><a href="index.html">College-Town Home Sales</a></p>
       <nav class="site-nav" aria-label="Sections">
+        <a href="#q1">Q1</a>
+        <a href="#q2">Q2</a>
+        <a href="#q3">Q3</a>
         <a href="estimator.html">Price estimator</a>
       </nav>
     </div>
@@ -28,6 +31,53 @@
     <p id="loading" class="status" role="status">Loading the home sales data…</p>
 
     <div id="report" hidden>
+      <section class="question" id="q1">
+        <h2><span class="q-label">Q1</span>Which city has the highest median sale price?</h2>
+        <p class="scope" id="q1-scope"></p>
+        <div class="answer" id="q1-answer"></div>
+        <figure class="chart-figure">
+          <h3 class="chart-title" id="q1-title">Median sale price by city</h3>
+          <p class="chart-sub" id="q1-sub">The city with the highest median is in the accent color.</p>
+          <div class="chart" id="q1-chart" role="img" aria-labelledby="q1-title"></div>
+          <p class="empty" id="q1-empty" hidden></p>
+        </figure>
+        <details>
+          <summary>Table of values</summary>
+          <div id="q1-table"></div>
+        </details>
+      </section>
+
+      <section class="question" id="q2">
+        <h2><span class="q-label">Q2</span>Which city&rsquo;s mean sale price is furthest above its median?</h2>
+        <p class="scope" id="q2-scope"></p>
+        <div class="answer" id="q2-answer"></div>
+        <figure class="chart-figure">
+          <h3 class="chart-title" id="q2-title">Mean and median sale price by city, all rows</h3>
+          <p class="chart-sub" id="q2-sub">Cities are sorted by the gap. The label is the gap as a percent of the median.</p>
+          <div class="chart" id="q2-chart" role="img" aria-labelledby="q2-title"></div>
+          <p class="empty" id="q2-empty" hidden></p>
+        </figure>
+        <details>
+          <summary>Table of values</summary>
+          <div id="q2-table"></div>
+        </details>
+      </section>
+
+      <section class="question" id="q3">
+        <h2><span class="q-label">Q3</span>Which cities change rank when only valid prices are used?</h2>
+        <p class="scope" id="q3-scope"></p>
+        <div class="answer" id="q3-answer"></div>
+        <figure class="chart-figure">
+          <h3 class="chart-title" id="q3-title">Rank by mean sale price: all rows against valid prices only</h3>
+          <p class="chart-sub" id="q3-sub">Cities that change rank are in color and labelled with the number of positions.</p>
+          <div class="chart" id="q3-chart" role="img" aria-labelledby="q3-title"></div>
+          <p class="empty" id="q3-empty" hidden></p>
+        </figure>
+        <details>
+          <summary>Table of values</summary>
+          <div id="q3-table"></div>
+        </details>
+      </section>
 
       <section class="more" id="more">
         <h2>Price estimator</h2>
