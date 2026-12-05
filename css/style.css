@@ -266,4 +266,9 @@ tr.is-answer td:first-child { color: var(--accent); }
   .question h2 { font-size: 1.12rem; }
   .controls { gap: 0.6rem 0.75rem; }
   .controls input[type="number"] { width: 8rem; }
+  /* Phone: the theme toggle sits on its own line under the links, and long tables stay shorter than the screen. */
+  .theme-toggle { margin-left: 0; }
+  .table-box { max-height: 26rem; }
+  .filter-actions .btn { width: 100%; }
+  .site-nav { gap: 0.15rem 0.75rem; }
 }
