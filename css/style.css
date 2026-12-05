@@ -1,0 +1,132 @@
+/* Colors are custom properties so a dark theme is one attribute away, and the
+   charts read the same values (see theme() in js/app.js). */
+:root {
+  --bg: #f6f6f3;
+  --surface: #ffffff;
+  --text: #1c2430;
+  --text-muted: #5a6573;
+  --border: #d9dde3;
+  --grid: #e7e9ed;
+  --bar: #a7b2c0;          /* quiet color for marks that are not the answer */
+  --accent: #d9480f;       /* the answer */
+  --accent-2: #1b6f8a;     /* a second highlighted value */
+  --up: #2b8a3e;           /* increases */
+  --down: #c92a2a;         /* decreases */
+  --link: #1b6f8a;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+:root[data-theme="dark"] {
+  --bg: #12161c;
+  --surface: #1a2029;
+  --text: #e6e9ee;
+  --text-muted: #9aa5b4;
+  --border: #2e3643;
+  --grid: #2a313c;
+  --bar: #566274;
+  --accent: #ff922b;
+  --accent-2: #4cc3dd;
+  --up: #51cf66;
+  --down: #ff6b6b;
+  --link: #4cc3dd;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.55;
+}
+a { color: var(--link); }
+h1, h2, h3 { line-height: 1.25; }
+
+.wrap { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
+
+/* Header and navigation */
+.site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
+.site-header .wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.5rem; padding-top: 0.9rem; padding-bottom: 0.9rem; }
+.site-title { font-size: 1.15rem; font-weight: 700; margin: 0; }
+.site-title a { color: inherit; text-decoration: none; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 0.15rem 0.9rem; font-size: 0.95rem; }
+.site-nav a { text-decoration: none; padding: 0.15rem 0; }
+.site-nav a:hover, .site-nav a:focus-visible { text-decoration: underline; }
+.site-nav .nav-sep { color: var(--text-muted); }
+
+/* Intro */
+.intro { padding: 2rem 0 0.5rem; }
+.intro h1 { font-size: 1.9rem; margin: 0 0 0.75rem; }
+.intro p { max-width: 46rem; margin: 0 0 0.75rem; }
+.status { padding: 2rem 0; color: var(--text-muted); font-size: 1.05rem; }
+.status.error { color: var(--down); }
+
+/* Question sections */
+.question {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem 1.25rem 1rem;
+  margin: 1.5rem 0;
+}
+.question h2 { font-size: 1.3rem; margin: 0 0 0.75rem; }
+.q-label {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 4px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 0.95rem;
+  vertical-align: 0.1em;
+}
+.scope { color: var(--text-muted); font-size: 0.92rem; margin: 0 0 0.75rem; }
+.answer { margin: 0 0 0.75rem; max-width: 48rem; }
+.answer strong { font-weight: 700; }
+.answer .hl { color: var(--accent); font-weight: 700; }
+.note { color: var(--text-muted); font-size: 0.92rem; margin: 0 0 0.75rem; max-width: 48rem; }
+
+/* Controls for Q7 to Q10 */
+.controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: end; margin: 0 0 1rem; padding: 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
+.controls label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.9rem; font-weight: 600; }
+.controls input, .controls select {
+  font: inherit; font-weight: 400;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  max-width: 100%;
+}
+.controls input[type="number"] { width: 9.5rem; }
+.controls input.narrow { width: 6rem; }
+.controls input:focus-visible, .controls select:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+
+/* Charts */
+.chart-figure { margin: 1rem 0 0.5rem; }
+.chart-title { font-size: 1.02rem; margin: 0; }
+.chart-sub { color: var(--text-muted); font-size: 0.88rem; margin: 0.15rem 0 0.4rem; }
+.chart { width: 100%; height: 420px; }
+.empty { padding: 1.5rem 1rem; border: 1px dashed var(--border); border-radius: 6px; color: var(--text-muted); }
+
+/* Tables of values */
+details { margin: 0.25rem 0 0.25rem; }
+summary { cursor: pointer; color: var(--link); font-size: 0.92rem; padding: 0.25rem 0; width: fit-content; }
+.table-scroll { overflow-x: auto; margin-top: 0.5rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.3rem 0.6rem; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; white-space: normal; }
+th { color: var(--text-muted); font-weight: 600; }
+tr.is-answer td { font-weight: 700; }
+tr.is-answer td:first-child { color: var(--accent); }
+
+.more { margin: 2rem 0; }
+.site-footer { border-top: 1px solid var(--border); margin-top: 2.5rem; padding: 1.25rem 0 2rem; color: var(--text-muted); font-size: 0.88rem; }
+
+@media (max-width: 600px) {
+  .intro h1 { font-size: 1.5rem; }
+  .question { padding: 1rem 0.75rem 0.75rem; border-radius: 6px; }
+  .question h2 { font-size: 1.12rem; }
+  .controls { gap: 0.6rem 0.75rem; }
+  .controls input[type="number"] { width: 8rem; }
+}

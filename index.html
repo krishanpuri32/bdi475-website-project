@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>College-Town Home Sales: Ten Questions, Answered From the Data</title>
+  <meta name="description" content="An analysis of home sales around university campuses in US college towns, with ten questions answered from the data.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="site-title"><a href="index.html">College-Town Home Sales</a></p>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="estimator.html">Price estimator</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>What home sales in college towns show</h1>
+      <p id="intro-text"></p>
+      <p id="intro-rule"></p>
+    </section>
+
+    <p id="loading" class="status" role="status">Loading the home sales data…</p>
+
+    <div id="report" hidden>
+
+      <section class="more" id="more">
+        <h2>Price estimator</h2>
+        <p>Want a number for one home? The <a href="estimator.html">price estimator</a> gives an estimated sale price and a likely range for a home you describe, in any city in the data. It uses its own model and its own row rules, which are explained on that page.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+    </div>
+  </footer>
+
+  <!-- Apache ECharts 5.6.0, pinned, with an integrity hash so the browser rejects a changed file. -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"
+          integrity="sha384-pPi0zxBAoDu6+JXW/C68UZLvBUUtU+7zonhif43rqj7pxsGyqyqzcian2Rj37Rss"
+          crossorigin="anonymous"></script>
+  <script src="js/compute.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/questions.js"></script>
+  <script>App.start();</script>
+</body>
+</html>
