@@ -6,6 +6,11 @@
    Run from the repository root:
        node scripts/check_answers.js            every comparison, one per line
        node scripts/check_answers.js --quiet    failures and the totals only
+       node scripts/check_answers.js --quiet --explore-report
+                                                also print the Explore key numbers for a few filter combinations
+       node scripts/check_answers.js --quiet --write
+                                                also write the totals to site_data/check.json, which the
+                                                Data and methods section of the page reads
 
    Exit code 0 if every comparison passes, 1 otherwise.
    Counts, medians, ranks, names and dates must match exactly. Means, sums and
@@ -195,9 +200,150 @@ for (const k of key.Q10) {
   exact(q, at + "histogram bars add up to the sales", r.bins.reduce((a, b) => a + b.count, 0), k.sales);
 }
 
+// ----- Explore: the filter function and the key numbers -----
+// The answer key has no Explore values of its own, so these compare the Explore
+// calculations with key values that must be equal, and check that the filters agree with each other.
+{
+  const q = "Explore", none = C.defaultFilters();
+  const withF = (patch) => Object.assign(C.defaultFilters(), patch);
+  const all = C.filterRows(ds, none);
+  exact(q, "no filters: number of sales = rows with a valid price", all.length, key.rows.valid_price);
+  const byCity = C.groupTable(ds, all, "city");
+  for (const k of key.Q1.table) {
+    const row = find(byCity, k.city_state);
+    exact(q, "no filters, table row " + k.city_state + ": median price = Q1", row.medianPrice, k.median);
+    exact(q, "no filters, table row " + k.city_state + ": sales = Q1", row.sales, k.sales);
+    const one = C.summary(ds, C.filterRows(ds, withF({ loc: { type: "city", code: ds.cities.indexOf(k.city_state) } })));
+    exact(q, "only " + k.city_state + " selected: median price = Q1", one.medianPrice, k.median);
+    exact(q, "only " + k.city_state + " selected: sales = Q1", one.sales, k.sales);
+  }
+  for (const k of key.Q3.table) {
+    close(q, "no filters, table row " + k.city_state + ": mean price = Q3 mean with valid prices", find(byCity, k.city_state).meanPrice, k.mean_valid, "price");
+  }
+  for (const k of key.Q5.table) {
+    const one = C.summary(ds, C.filterRows(ds, withF({ loc: { type: "campus", code: ds.campusAreas.indexOf(k.university) } })));
+    exact(q, "only " + k.university + " selected: median days on market = Q5", one.medianDom, k.median);
+    exact(q, "only " + k.university + " selected: sales with both dates = Q5", one.domSales, k.sales);
+  }
+  for (const k of key.Q4.table) {
+    for (const y of [2024, 2025]) {
+      const one = C.summary(ds, C.filterRows(ds, withF({ year: y, loc: { type: "campus", code: ds.campusAreas.indexOf(k.university) } })));
+      exact(q, k.university + ", year " + y + ": median price = Q4", one.medianPrice, k["median_" + y]);
+      exact(q, k.university + ", year " + y + ": sales = Q4", one.sales, k["sales_" + y]);
+    }
+  }
+  for (const k of key.Q7.filter((x) => x.beds < C.BEDS_OR_MORE)) {
+    const t = C.groupTable(ds, C.filterRows(ds, withF({ beds: k.beds })), "city");
+    for (const row of k.table) {
+      exact(q, k.beds + " bedrooms, table row " + row.city_state + ": median price = Q7", find(t, row.city_state).medianPrice, row.median);
+      exact(q, k.beds + " bedrooms, table row " + row.city_state + ": sales = Q7", find(t, row.city_state).sales, row.sales);
+    }
+  }
+  for (const k of key.Q8) {
+    const t = C.groupTable(ds, C.filterRows(ds, withF({ priceMin: k.min, priceMax: k.max })), "city");
+    for (const row of k.table) {
+      exact(q, "price " + k.min + " to " + k.max + ", table row " + row.city_state + ": median days on market = Q8", find(t, row.city_state).medianDom, row.median);
+      exact(q, "price " + k.min + " to " + k.max + ", table row " + row.city_state + ": sales with both dates = Q8", find(t, row.city_state).domSales, row.sales);
+    }
+  }
+  for (const k of key.Q10) {
+    const one = C.summary(ds, C.filterRows(ds, withF({ priceMax: k.budget, loc: { type: "campus", code: ds.campusAreas.indexOf(k.campus_area) } })));
+    if (k.min_beds === 1) {
+      exact(q, k.campus_area + ", price up to " + k.budget + ": sales = Q10", one.sales, k.sales);
+      exact(q, k.campus_area + ", price up to " + k.budget + ": median miles = Q10", one.medianMiles, k.median_miles);
+    }
+  }
+  // Bedrooms: 1 to 6 exactly plus "7 or more" add up to everything.
+  let bedSum = 0;
+  for (let b = 1; b <= C.BEDS_OR_MORE; b++) bedSum += C.filterRows(ds, withF({ beds: b })).length;
+  exact(q, "bedrooms 1 to 6 plus 7 or more add up to all sales", bedSum, all.length);
+  // Years add up to the sales that have a sale date.
+  let yearSum = 0;
+  for (const y of f.years) yearSum += C.filterRows(ds, withF({ year: y })).length;
+  exact(q, "the years add up to the valid-price sales that have a sale date", yearSum, all.filter((i) => ds.col.year[i] !== null).length);
+  // Locations add up.
+  exact(q, "city counts on the map add up to all sales", C.locationCounts(ds, none, "city").reduce((a, b) => a + b, 0), all.length);
+  exact(q, "campus area counts on the map add up to all sales", C.locationCounts(ds, none, "campus").reduce((a, b) => a + b, 0), all.length);
+  // Home features: Yes + No + Unknown = Any, with no other filter and with other filters set.
+  const ef = C.exploreFacts(ds);
+  for (const [label, base] of [["no other filter", none], ["year 2025 and 3 bedrooms", withF({ year: 2025, beds: 3 })]]) {
+    const counts = C.featureCounts(ds, base);
+    for (const k of C.FEATURES) {
+      exact(q, k + " (" + label + "): Yes + No + Unknown = Any", counts[k].yes + counts[k].no + counts[k].unknown, counts[k].any);
+      for (const choice of ["yes", "no", "unknown"]) {
+        exact(q, k + " (" + label + "): choosing " + choice + " gives the count shown beside it",
+              C.filterRows(ds, Object.assign({}, base, { [k]: choice })).length, counts[k][choice]);
+      }
+    }
+  }
+  exact(q, "garage is never blank, so Unknown gives no sales", C.filterRows(ds, withF({ garage: "unknown" })).length, 0);
+  exact(q, "basement blanks among valid-price sales = Unknown count", C.filterRows(ds, withF({ basement: "unknown" })).length, ef.basement.blank);
+  exact(q, "fireplace blanks among valid-price sales = Unknown count", C.filterRows(ds, withF({ fireplace: "unknown" })).length, ef.fireplace.blank);
+  // Ranges: narrowing leaves blanks out; a range as wide as the data keeps every non-blank row; restoring returns the original.
+  for (const [col, lo, hi, narrowLo, narrowHi] of [["sqft", "sqftMin", "sqftMax", 1500, 2500], ["built", "builtMin", "builtMax", 1990, 2010], ["miles", "milesMin", "milesMax", 1, 3]]) {
+    const narrowed = C.filterRows(ds, withF({ [lo]: narrowLo, [hi]: narrowHi }));
+    const byHand = all.filter((i) => ds.col[col][i] !== null && ds.col[col][i] >= narrowLo && ds.col[col][i] <= narrowHi);
+    exact(q, col + " " + narrowLo + " to " + narrowHi + ": same rows as a direct count", narrowed.length, byHand.length);
+    exact(q, col + " from its smallest to its largest value: all sales minus the blanks",
+          C.filterRows(ds, withF({ [lo]: ef[col].min, [hi]: ef[col].max })).length, all.length - ef[col].blank);
+    exact(q, col + " narrowed then restored to no limit: the original count", C.filterRows(ds, withF({ [lo]: null, [hi]: null })).length, all.length);
+    exact(q, col + ": below the minimum plus inside plus above the maximum plus blank = all",
+          C.filterRows(ds, withF({ [hi]: narrowLo - 0.001 })).length + narrowed.length + C.filterRows(ds, withF({ [lo]: narrowHi + 0.001 })).length + ef[col].blank, all.length);
+  }
+  // Charts under the filters: the bars and the monthly points add up to the sales.
+  const sel = C.filterRows(ds, withF({ year: 2025, beds: 3 }));
+  exact(q, "price histogram bars add up to the sales", C.priceHistogram(ds, sel).reduce((a, b) => a + b.count, 0), sel.length);
+  exact(q, "monthly points add up to the sales", C.monthly(ds, sel).reduce((a, b) => a + b.sales, 0), sel.length);
+  const ui = ds.campusAreas.indexOf("University of Illinois Urbana-Champaign");
+  // Comparison: each side equals selecting that place alone; it ignores the location filter.
+  const pair = C.compare(ds, withF({ loc: { type: "campus", code: ui } }), { type: "city", code: ds.cities.indexOf("Champaign, IL") }, { type: "city", code: ds.cities.indexOf("Ann Arbor, MI") });
+  exact(q, "comparison, Champaign, IL: median price = Q1", pair[0].medianPrice, find(r1.table, "Champaign, IL").median);
+  exact(q, "comparison, Ann Arbor, MI: median price = Q1", pair[1].medianPrice, find(r1.table, "Ann Arbor, MI").median);
+  exact(q, "comparison, Ann Arbor, MI: sales = Q1", pair[1].sales, find(r1.table, "Ann Arbor, MI").sales);
+  // Insights P1 against Q2 and Q3.
+  const pr = C.priceRuleEffect(ds);
+  for (const k of key.Q3.table) {
+    const row = find(pr.table, k.city_state);
+    close(q, "price rule table " + k.city_state + ": mean, all rows = Q3", row.meanAll, k.mean_all, "price");
+    close(q, "price rule table " + k.city_state + ": mean, valid prices = Q3", row.meanValid, k.mean_valid, "price");
+    exact(q, "price rule table " + k.city_state + ": median, all rows = Q2", row.medianAll, key.Q2.table.find((x) => x.city_state === k.city_state).median);
+    exact(q, "price rule table " + k.city_state + ": median, valid prices = Q1", row.medianValid, key.Q1.table.find((x) => x.city_state === k.city_state).median);
+  }
+  exact(q, "price rule table: rows removed below the range", pr.table.reduce((a, b) => a + b.below, 0), key.rows.below);
+  exact(q, "price rule table: rows removed above the range", pr.table.reduce((a, b) => a + b.above, 0), key.rows.above);
+}
+
+// Key numbers for a few filter combinations, printed so they can be compared with
+// values computed separately in pandas. Shown with --explore-report.
+if (process.argv.includes("--explore-report")) {
+  const loc = (type, name) => ({ type, code: (type === "city" ? ds.cities : ds.campusAreas).indexOf(name) });
+  const cases = [
+    ["(a) Champaign, IL; 2025; 3 bedrooms", { loc: loc("city", "Champaign, IL"), year: 2025, beds: 3 }],
+    ["(b) University of Michigan; $300,000 to $600,000; garage Yes; basement Unknown", { loc: loc("campus", "University of Michigan"), priceMin: 300000, priceMax: 600000, garage: "yes", basement: "unknown" }],
+    ["(c) all locations; year built 1990 to 2010; living area 1,500 to 2,500; fireplace No", { builtMin: 1990, builtMax: 2010, sqftMin: 1500, sqftMax: 2500, fireplace: "no" }],
+    ["(d) Davis, CA; 2026", { loc: loc("city", "Davis, CA"), year: 2026 }],
+    ["(none) no filters", {}],
+  ];
+  console.log("\nExplore key numbers");
+  for (const [label, patch] of cases) {
+    const s = C.summary(ds, C.filterRows(ds, Object.assign(C.defaultFilters(), patch)));
+    console.log(label);
+    console.log("    sales " + s.sales + " | median price " + s.medianPrice + " | mean price " + s.meanPrice +
+      " | median days on market " + s.medianDom + " (on " + s.domSales + " sales with both dates)" +
+      " | median living area " + s.medianSqft + " (on " + s.sqftSales + " sales with a living area)" +
+      " | median miles to campus " + s.medianMiles +
+      " | median price per sq ft " + s.medianPpsf + " (on " + s.ppsfSales + " sales with a living area above 0)");
+  }
+}
+
 console.log("");
 for (const q of Object.keys(perQuestion)) {
   console.log(q.padEnd(6) + String(perQuestion[q].pass).padStart(5) + " passed" + String(perQuestion[q].fail).padStart(5) + " failed");
 }
 console.log("TOTAL " + String(passed).padStart(5) + " passed" + String(failed).padStart(5) + " failed");
+if (process.argv.includes("--write")) {
+  const out = { made_by: "scripts/check_answers.js --write", comparisons: passed + failed, passed: passed, failed: failed, by_group: perQuestion };
+  fs.writeFileSync(path.join(root, "site_data", "check.json"), JSON.stringify(out, null, 1) + "\n");
+  console.log("Wrote site_data/check.json");
+}
 process.exit(failed ? 1 : 0);

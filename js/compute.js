@@ -1,4 +1,4 @@
-/* compute.js: every calculation behind Q1 to Q10.
+/* compute.js: every calculation on the main page: Q1 to Q10, the Explore section and the Insights.
 
    No page code in this file (no document, no window access beyond exporting
    itself), so the same file runs in the browser and in the Node number check
@@ -353,11 +353,243 @@
     return bins;
   }
 
+
+  // ====================================================================
+  // Explore section: one filter object and one function that returns the
+  // matching row numbers. Key numbers, charts, map, comparison and table
+  // all read from it. Q1 to Q10 above never use it.
+  // ====================================================================
+
+  var FEATURES = ["garage", "basement", "fireplace"];
+  // [column, name of the minimum setting, name of the maximum setting]
+  var RANGES = [["sqft", "sqftMin", "sqftMax"], ["built", "builtMin", "builtMax"], ["miles", "milesMin", "milesMax"]];
+  var BEDS_OR_MORE = 7;            // the bedrooms choice "7 or more"
+  var PRICE_BIN = 50000;           // width of a bar in the price histogram
+  var PRICE_BIN_TOP = 1500000;     // the last bar collects every price from here up
+
+  /* The filter object with nothing chosen.
+     loc: null, or { type: "city" | "campus", code: number }
+     year: null or a year. beds: null, 1 to 6 (exactly), or 7 (7 or more).
+     priceMin, priceMax and the three ranges: null means no limit on that side.
+     garage, basement, fireplace: "any", "yes", "no" or "unknown". */
+  function defaultFilters() {
+    return { loc: null, year: null, beds: null, priceMin: null, priceMax: null,
+             sqftMin: null, sqftMax: null, builtMin: null, builtMax: null, milesMin: null, milesMax: null,
+             garage: "any", basement: "any", fireplace: "any" };
+  }
+
+  /* Row numbers that match the filters. Always valid prices only.
+     - Price ends are included and cut to the valid range, as in Q8.
+     - A range with no limit on either side keeps rows where the value is blank.
+       Once it has a limit, rows with a blank value are left out.
+     - A feature set to "unknown" keeps only rows where it is blank. A blank is never "no".
+     - A year keeps only rows with a sale date in that year.
+     ignore: { loc: true } and the like, to leave one setting out (used for the map,
+     the comparison and the counts beside each feature choice). */
+  function filterRows(ds, f, ignore) {
+    ignore = ignore || {};
+    var c = ds.col, out = [];
+    var lo = f.priceMin === null ? PRICE_MIN : Math.max(f.priceMin, PRICE_MIN);
+    var hi = f.priceMax === null ? PRICE_MAX : Math.min(f.priceMax, PRICE_MAX);
+    var locCol = f.loc && !ignore.loc ? (f.loc.type === "city" ? c.city : c.campus) : null;
+    var locCode = f.loc ? f.loc.code : null;
+    var year = ignore.year ? null : f.year, beds = ignore.beds ? null : f.beds;
+    var ranges = RANGES.filter(function (r) { return !ignore[r[0]] && (f[r[1]] !== null || f[r[2]] !== null); })
+      .map(function (r) { return { col: c[r[0]], min: f[r[1]] === null ? -Infinity : f[r[1]], max: f[r[2]] === null ? Infinity : f[r[2]] }; });
+    var feats = FEATURES.filter(function (k) { return !ignore[k] && f[k] !== "any"; })
+      .map(function (k) { return { col: c[k], want: f[k] === "yes" ? 1 : f[k] === "no" ? 0 : null }; });
+    rows: for (var i = 0; i < ds.n; i++) {
+      if (!ds.valid[i]) continue;
+      var p = c.price[i];
+      if (p < lo || p > hi) continue;
+      if (locCol && locCol[i] !== locCode) continue;
+      if (year !== null && c.year[i] !== year) continue;
+      if (beds !== null && (beds >= BEDS_OR_MORE ? !(c.beds[i] >= BEDS_OR_MORE) : c.beds[i] !== beds)) continue;
+      for (var r = 0; r < ranges.length; r++) {
+        var v = ranges[r].col[i];
+        if (v === null || v < ranges[r].min || v > ranges[r].max) continue rows;
+      }
+      for (var k = 0; k < feats.length; k++) if (feats[k].col[i] !== feats[k].want) continue rows;
+      out.push(i);
+    }
+    return out;
+  }
+
+  function present(column, rowNumbers) {
+    var out = [];
+    for (var j = 0; j < rowNumbers.length; j++) { var v = column[rowNumbers[j]]; if (v !== null) out.push(v); }
+    return out;
+  }
+
+  /* Key numbers for a list of rows. Each median uses the rows that have that value:
+     - days on market: rows with both dates
+     - living area: rows where it is not blank
+     - price per square foot: rows with a living area above 0
+     The "...Sales" fields say how many rows each one used. Every value is null when no row has it. */
+  function summary(ds, rowNumbers) {
+    var c = ds.col;
+    var prices = pick(c.price, rowNumbers), dom = present(c.dom, rowNumbers), sqft = present(c.sqft, rowNumbers);
+    var ppsf = [];
+    for (var j = 0; j < rowNumbers.length; j++) {
+      var i = rowNumbers[j];
+      if (c.sqft[i] !== null && c.sqft[i] > 0) ppsf.push(c.price[i] / c.sqft[i]);
+    }
+    return { sales: rowNumbers.length, medianPrice: median(prices), meanPrice: mean(prices),
+             medianDom: median(dom), domSales: dom.length,
+             medianSqft: median(sqft), sqftSales: sqft.length,
+             medianMiles: median(pick(c.miles, rowNumbers)),
+             medianPpsf: median(ppsf), ppsfSales: ppsf.length };
+  }
+
+  /* Median sale price and number of sales for every month from the first sale in the
+     data to the last. A month with no matching sale has median null and sales 0. */
+  function monthly(ds, rowNumbers) {
+    var c = ds.col, i, j;
+    if (!ds.monthSpan) {
+      var first = Infinity, last = -Infinity;
+      for (i = 0; i < ds.n; i++) {
+        if (c.year[i] === null) continue;
+        var m = c.year[i] * 12 + c.month[i] - 1;
+        if (m < first) first = m;
+        if (m > last) last = m;
+      }
+      ds.monthSpan = [first, last];
+    }
+    var start = ds.monthSpan[0], buckets = [];
+    for (j = start; j <= ds.monthSpan[1]; j++) buckets.push([]);
+    for (j = 0; j < rowNumbers.length; j++) {
+      i = rowNumbers[j];
+      if (c.year[i] !== null) buckets[c.year[i] * 12 + c.month[i] - 1 - start].push(c.price[i]);
+    }
+    return buckets.map(function (prices, k) {
+      return { year: Math.floor((start + k) / 12), month: (start + k) % 12 + 1, median: median(prices), sales: prices.length };
+    });
+  }
+
+  /* Counts of sale prices in bars PRICE_BIN wide. The last bar (to: null) holds every price from PRICE_BIN_TOP up. */
+  function priceHistogram(ds, rowNumbers) {
+    var c = ds.col, n = PRICE_BIN_TOP / PRICE_BIN, bins = [];
+    for (var b = 0; b <= n; b++) bins.push({ from: b * PRICE_BIN, to: b < n ? (b + 1) * PRICE_BIN : null, count: 0 });
+    rowNumbers.forEach(function (i) { bins[Math.min(Math.floor(c.price[i] / PRICE_BIN), n)].count++; });
+    return bins;
+  }
+
+  // Which campus areas each city's rows fall in, and which cities each campus area holds (all rows).
+  function partners(ds) {
+    if (ds.partners) return ds.partners;
+    var c = ds.col, cityCampus = ds.cities.map(function () { return {}; }), campusCity = ds.campusAreas.map(function () { return {}; });
+    for (var i = 0; i < ds.n; i++) { cityCampus[c.city[i]][c.campus[i]] = 1; campusCity[c.campus[i]][c.city[i]] = 1; }
+    var list = function (sets, labels) {
+      return sets.map(function (set) { return Object.keys(set).map(function (k) { return labels[k]; }).sort(); });
+    };
+    ds.partners = { city: list(cityCampus, ds.campusAreas), campus: list(campusCity, ds.cities) };
+    return ds.partners;
+  }
+
+  /* One summary per city (type "city") or per campus area (type "campus") for a list of rows.
+     "partner" is the campus area a city is in, or the cities in a campus area. */
+  function groupTable(ds, rowNumbers, type) {
+    var labels = type === "city" ? ds.cities : ds.campusAreas, codes = type === "city" ? ds.col.city : ds.col.campus;
+    var groups = labels.map(function () { return []; });
+    rowNumbers.forEach(function (i) { groups[codes[i]].push(i); });
+    var partner = partners(ds)[type];
+    return groups.map(function (rows, g) {
+      var s = summary(ds, rows);
+      s.name = labels[g]; s.code = g; s.type = type; s.partner = partner[g].join("; ");
+      return s;
+    });
+  }
+
+  // Sales per city or campus area under every filter except the location (for the map).
+  function locationCounts(ds, f, type) {
+    var codes = type === "city" ? ds.col.city : ds.col.campus;
+    var counts = (type === "city" ? ds.cities : ds.campusAreas).map(function () { return 0; });
+    filterRows(ds, f, { loc: true }).forEach(function (i) { counts[codes[i]]++; });
+    return counts;
+  }
+
+  // For each home feature: how many sales each choice would give, with the other filters as they are.
+  function featureCounts(ds, f) {
+    var out = {};
+    FEATURES.forEach(function (k) {
+      var ignore = {}; ignore[k] = true;
+      var rows = filterRows(ds, f, ignore), col = ds.col[k], n = { any: rows.length, yes: 0, no: 0, unknown: 0 };
+      rows.forEach(function (i) { n[col[i] === 1 ? "yes" : col[i] === 0 ? "no" : "unknown"]++; });
+      out[k] = n;
+    });
+    return out;
+  }
+
+  // Among sales with a valid price: the smallest and largest value and the number of blanks in each column a filter uses.
+  function exploreFacts(ds) {
+    if (ds.exploreFacts) return ds.exploreFacts;
+    var out = {};
+    ["sqft", "built", "miles", "garage", "basement", "fireplace"].forEach(function (k) {
+      var col = ds.col[k], lo = Infinity, hi = -Infinity, blank = 0;
+      for (var i = 0; i < ds.n; i++) {
+        if (!ds.valid[i]) continue;
+        if (col[i] === null) { blank++; continue; }
+        if (col[i] < lo) lo = col[i];
+        if (col[i] > hi) hi = col[i];
+      }
+      out[k] = { min: lo, max: hi, blank: blank };
+    });
+    ds.exploreFacts = out;
+    return out;
+  }
+
+  // Two places side by side under the same filters. The location filter itself is replaced by each place.
+  function compare(ds, f, a, b) {
+    return [a, b].map(function (loc) {
+      var g = Object.assign({}, f, { loc: loc });
+      var rows = filterRows(ds, g);
+      var s = summary(ds, rows);
+      s.name = (loc.type === "city" ? ds.cities : ds.campusAreas)[loc.code];
+      s.monthly = monthly(ds, rows);
+      return s;
+    });
+  }
+
+  /* Insights P1: what the price rule changes. For every city, the mean and median
+     with all rows and with valid prices only, and how many rows the rule removes. */
+  function priceRuleEffect(ds) {
+    var c = ds.col;
+    var all = groupRows(ds, c.city, ds.cities.length, function () { return true; });
+    var table = all.map(function (rows, g) {
+      var prices = pick(c.price, rows);
+      var kept = prices.filter(isValidPrice);
+      var row = { name: ds.cities[g], salesAll: prices.length, salesValid: kept.length,
+                  below: prices.filter(function (p) { return p < PRICE_MIN; }).length,
+                  above: prices.filter(function (p) { return p > PRICE_MAX; }).length,
+                  meanAll: mean(prices), meanValid: mean(kept), medianAll: median(prices), medianValid: median(kept) };
+      row.removed = row.below + row.above;
+      row.medianChange = row.medianValid - row.medianAll;
+      row.medianChangeAbs = Math.abs(row.medianChange);
+      row.medianChangePct = row.medianChange / row.medianAll * 100;
+      row.meanChange = row.meanValid - row.meanAll;
+      row.meanChangePct = row.meanChange / row.meanAll * 100;
+      row.meanChangeAbsPct = Math.abs(row.meanChangePct);
+      return row;
+    });
+    var allPrices = c.price, validPrices = allPrices.filter(isValidPrice);
+    return { table: table,
+             largestMedianChange: tied(table, "medianChangeAbs", "max"),
+             largestMeanChange: tied(table, "meanChangeAbsPct", "max"),
+             citiesWithRemovedRows: table.filter(function (r) { return r.removed > 0; }).length,
+             citiesWithMedianChange: table.filter(function (r) { return r.medianChange !== 0; }).length,
+             overall: { meanAll: mean(allPrices), meanValid: mean(validPrices),
+                        medianAll: median(allPrices), medianValid: median(validPrices) } };
+  }
+
   return {
     PRICE_MIN: PRICE_MIN, PRICE_MAX: PRICE_MAX,
     isValidPrice: isValidPrice, median: median, mean: mean, sum: sum, tied: tied,
     rankDescending: rankDescending, names: names, histogram: histogram,
     prepare: prepare, facts: facts,
-    q1: q1, q2: q2, q3: q3, q4: q4, q5: q5, q6: q6, q7: q7, q8: q8, q9: q9, q10: q10
+    q1: q1, q2: q2, q3: q3, q4: q4, q5: q5, q6: q6, q7: q7, q8: q8, q9: q9, q10: q10,
+    FEATURES: FEATURES, BEDS_OR_MORE: BEDS_OR_MORE, PRICE_BIN: PRICE_BIN, PRICE_BIN_TOP: PRICE_BIN_TOP,
+    defaultFilters: defaultFilters, filterRows: filterRows, summary: summary, monthly: monthly,
+    priceHistogram: priceHistogram, groupTable: groupTable, locationCounts: locationCounts,
+    featureCounts: featureCounts, exploreFacts: exploreFacts, compare: compare, priceRuleEffect: priceRuleEffect
   };
 });
