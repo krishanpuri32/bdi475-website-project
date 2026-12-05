@@ -26,6 +26,8 @@
     Explore.render();
     App.stateChanged();
   };
+  // Change settings without drawing (used once, when a shared link is opened before the first drawing).
+  Explore.load = function (patch) { Object.assign(Explore.state, patch); cache = null; };
   Explore.reset = function () { Explore.set(Compute.defaultFilters()); };
   Explore.isDefault = function () {
     var d = Compute.defaultFilters(), s = Explore.state;

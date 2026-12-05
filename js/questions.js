@@ -280,9 +280,10 @@
 
   // Redraws one question when any of its controls changes.
   function onChange(ids, render) {
+    var changed = function () { render(); App.stateChanged(); };
     ids.forEach(function (id) {
-      $(id).addEventListener("input", render);
-      $(id).addEventListener("change", render);
+      $(id).addEventListener("input", changed);
+      $(id).addEventListener("change", changed);
     });
   }
   var cityCount = function (r) {
@@ -410,8 +411,6 @@
   // ---------- Q9: sales recorded in each month for a city and year ----------
   function renderQ9() {
     var t = App.theme(), f = App.facts, ds = App.ds, narrow = App.isNarrow("q9-chart");
-    fillSelect("q9-city", ds.cities, ds.cities.map(function (_, i) { return i; }), "Champaign, IL");
-    fillSelect("q9-year", f.years.map(String), f.years, "2025");
     var r = Compute.q9(ds, +$("q9-city").value, +$("q9-year").value);
     $("q9-scope").textContent = "Uses all rows with a sale date, with no price rule. The data covers sales from " +
       fmt.date(f.firstSaleDate) + " to " + fmt.date(f.lastSaleDate) + ", so a month outside that span shows 0.";
@@ -449,13 +448,18 @@
       { head: "Sales recorded", cell: function (x) { return fmt.num(x.n); } }
     ], r.counts.map(function (n, m) { return { m: m, n: n }; }), function (x) { return isBusy(x.m); });
   }
+  App.onReady(function () {
+    var ds = App.ds, f = App.facts, codes = function (list) { return list.map(function (_, i) { return i; }); };
+    fillSelect("q9-city", ds.cities, codes(ds.cities), "Champaign, IL");
+    fillSelect("q9-year", f.years.map(String), f.years, "2025");
+    fillSelect("q10-campus", ds.campusAreas, codes(ds.campusAreas), "University of Illinois Urbana-Champaign");
+  });
   App.register(renderQ9);
   onChange(["q9-city", "q9-year"], renderQ9);
 
   // ---------- Q10: median miles to campus for a campus area, budget and bedroom minimum ----------
   function renderQ10() {
     var t = App.theme(), f = App.facts, ds = App.ds, narrow = App.isNarrow("q10-chart");
-    fillSelect("q10-campus", ds.campusAreas, ds.campusAreas.map(function (_, i) { return i; }), "University of Illinois Urbana-Champaign");
     var r = Compute.q10(ds, +$("q10-campus").value, App.readNumber("q10-budget"), App.readNumber("q10-beds"));
     $("q10-scope").textContent = "Uses sales with a valid price in the chosen campus area, at or under the budget, with at least the chosen number of bedrooms. " +
       "Distance is straight-line miles to the campus landmark. A blank box means no limit.";
