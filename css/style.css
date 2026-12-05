@@ -204,6 +204,25 @@ table.cmp td { font-weight: 700; }
 .cell-sub { display: block; font-weight: 400; font-size: 0.8rem; color: var(--text-muted); }
 .swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; margin-right: 0.35rem; }
 
+/* Sortable table */
+.table-box { border: 1px solid var(--border); border-radius: 6px; max-height: 34rem; overflow: auto; }
+.table-box:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+table.sortable thead th { position: sticky; top: 0; background: var(--surface); padding: 0; vertical-align: bottom; white-space: normal; z-index: 1; }
+.sort-btn {
+  display: flex; align-items: flex-end; justify-content: flex-end; gap: 0.3rem; width: 100%;
+  font: inherit; font-weight: 600; color: var(--text-muted); text-align: right;
+  background: none; border: 0; padding: 0.45rem 0.6rem; cursor: pointer;
+}
+th:first-child .sort-btn, th:nth-child(2) .sort-btn { justify-content: flex-start; text-align: left; }
+table.sortable td:nth-child(2) { text-align: left; white-space: normal; min-width: 11rem; }
+.sort-btn:hover { color: var(--text); }
+.sort-btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+.sort-icon { flex: none; fill: currentColor; }
+.sort-icon.is-on { fill: var(--accent); }
+th[aria-sort="ascending"] .sort-btn, th[aria-sort="descending"] .sort-btn { color: var(--text); }
+tr[data-empty] td { color: var(--text-muted); }
+table.sortable td:first-child { white-space: nowrap; }
+
 /* Charts */
 .chart-figure { margin: 1rem 0 0.5rem; }
 .chart-title { font-size: 1.02rem; margin: 0; }

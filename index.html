@@ -133,6 +133,17 @@
           <div class="chart" id="ex-cmp-chart" role="img" aria-labelledby="ex-cmp-title"></div>
           <p class="empty" id="ex-cmp-empty" hidden></p>
         </figure>
+
+        <h3 class="sub-head" id="ex-table-title">Results table</h3>
+        <div class="map-tools">
+          <fieldset class="switch">
+            <legend class="visually-hidden">Rows to show</legend>
+            <label><input type="radio" name="ex-table-by" id="ex-table-city" checked> One row per city</label>
+            <label><input type="radio" name="ex-table-by" id="ex-table-campus"> One row per campus area</label>
+          </fieldset>
+        </div>
+        <div id="ex-table"></div>
+        <p class="note" id="ex-table-note" aria-live="polite"></p>
       </section>
 
       <section class="question" id="q1">
@@ -355,6 +366,7 @@
   <script src="js/explore-ranges.js"></script>
   <script src="js/explore-map.js"></script>
   <script src="js/explore-compare.js"></script>
+  <script src="js/explore-table.js"></script>
   <script>App.start();</script>
 </body>
 </html>
