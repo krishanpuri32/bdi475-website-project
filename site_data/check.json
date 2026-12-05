@@ -1,0 +1,60 @@
+{
+ "made_by": "scripts/check_answers.js --write",
+ "comparisons": 1505,
+ "passed": 1505,
+ "failed": 0,
+ "by_group": {
+  "rows": {
+   "pass": 6,
+   "fail": 0
+  },
+  "facts": {
+   "pass": 27,
+   "fail": 0
+  },
+  "Q1": {
+   "pass": 38,
+   "fail": 0
+  },
+  "Q2": {
+   "pass": 95,
+   "fail": 0
+  },
+  "Q3": {
+   "pass": 91,
+   "fail": 0
+  },
+  "Q4": {
+   "pass": 57,
+   "fail": 0
+  },
+  "Q5": {
+   "pass": 25,
+   "fail": 0
+  },
+  "Q6": {
+   "pass": 47,
+   "fail": 0
+  },
+  "Q7": {
+   "pass": 239,
+   "fail": 0
+  },
+  "Q8": {
+   "pass": 174,
+   "fail": 0
+  },
+  "Q9": {
+   "pass": 15,
+   "fail": 0
+  },
+  "Q10": {
+   "pass": 18,
+   "fail": 0
+  },
+  "Explore": {
+   "pass": 673,
+   "fail": 0
+  }
+ }
+}

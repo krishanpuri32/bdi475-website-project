@@ -250,6 +250,11 @@
       fail("The chart library could not be loaded. Check your connection and reload the page.");
       return;
     }
+    // The summary of the last number check is optional: the page works without it.
+    fetch("site_data/check.json")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (json) { App.check = json; if (App.ds) App.renderAll(); })
+      .catch(function () { App.check = null; });
     fetch("site_data/sales.json")
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (json) {

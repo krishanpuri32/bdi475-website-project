@@ -309,6 +309,25 @@ for (const k of key.Q10) {
     exact(q, "price rule table " + k.city_state + ": median, all rows = Q2", row.medianAll, key.Q2.table.find((x) => x.city_state === k.city_state).median);
     exact(q, "price rule table " + k.city_state + ": median, valid prices = Q1", row.medianValid, key.Q1.table.find((x) => x.city_state === k.city_state).median);
   }
+  {
+    // The data sheet's own table of city medians (sales of $1,000 or more), read from the sheet itself.
+    const sheet = fs.readFileSync(path.join(__dirname, "..", "docs", "data_description_sheet.md"), "utf8");
+    const fm = C.floorMedians(ds, 1000);
+    let seen = 0;
+    sheet.split("\n").forEach((line) => {
+      const m = /^\| ([A-Za-z ]+, [A-Z]{2}) \| [\d,]+ \| \$([\d,]+) \|$/.exec(line.trim());
+      if (!m) return;
+      seen++;
+      exact(q, "data sheet median, $1,000 floor: " + m[1], fm.filter((r) => r.name === m[1])[0].floorMedian, Number(m[2].replace(/,/g, "")));
+    });
+    exact(q, "data sheet medians found in the sheet", seen > 0, true);
+  }
+  const mf = C.methodsFacts(ds);
+  exact(q, "methods: valid-price sales with both dates = Q5 rows used", mf.domValid, key.Q5.rows_used);
+  exact(q, "methods: rows with no sale date", mf.blanks.year.all, key.facts.no_sale_date);
+  exact(q, "methods: blank living areas, all rows", mf.blanks.sqft.all, key.facts.living_area[2]);
+  exact(q, "methods: blank basement and fireplace, all rows", [mf.blanks.basement.all, mf.blanks.fireplace.all, mf.blanks.garage.all], [key.facts.feature_blanks.has_basement, key.facts.feature_blanks.has_fireplace, key.facts.feature_blanks.has_garage]);
+  exact(q, "methods: every listing_id is different", mf.uniqueIds, key.rows.all);
   exact(q, "price rule table: rows removed below the range", pr.table.reduce((a, b) => a + b.below, 0), key.rows.below);
   exact(q, "price rule table: rows removed above the range", pr.table.reduce((a, b) => a + b.above, 0), key.rows.above);
 }

@@ -581,6 +581,35 @@
                         medianAll: median(allPrices), medianValid: median(validPrices) } };
   }
 
+
+  /* Counts quoted in the Data and methods section. */
+  function methodsFacts(ds) {
+    var c = ds.col, n = ds.n, i;
+    var blanks = {};
+    ["dom", "year", "sqft", "built", "baths", "tax", "basement", "fireplace", "garage"].forEach(function (k) {
+      var all = 0, valid = 0;
+      for (i = 0; i < n; i++) if (c[k][i] === null) { all++; if (ds.valid[i]) valid++; }
+      blanks[k] = { all: all, valid: valid };
+    });
+    var zeroSqft = 0, ids = {};
+    for (i = 0; i < n; i++) { if (c.sqft[i] === 0) zeroSqft++; ids[c.id[i]] = 1; }
+    return { blanks: blanks, domAll: n - blanks.dom.all, domValid: ds.counts.validPrice - blanks.dom.valid,
+             zeroSqft: zeroSqft, uniqueIds: Object.keys(ids).length };
+  }
+
+  /* City medians with a different price rule: every sale at or above `floor`, with no upper limit.
+     The data description sheet's own city table uses a floor of 1,000, so a few of its medians
+     differ from Q1. Returns each city's median under that rule beside its Q1 median. */
+  function floorMedians(ds, floor) {
+    var c = ds.col;
+    var groups = groupRows(ds, c.city, ds.cities.length, function (i) { return c.price[i] >= floor; });
+    var valid = groupRows(ds, c.city, ds.cities.length, function (i) { return ds.valid[i]; });
+    return ds.cities.map(function (name, g) {
+      var a = median(pick(c.price, groups[g])), b = median(pick(c.price, valid[g]));
+      return { name: name, floorMedian: a, validMedian: b, differs: a !== b };
+    });
+  }
+
   return {
     PRICE_MIN: PRICE_MIN, PRICE_MAX: PRICE_MAX,
     isValidPrice: isValidPrice, median: median, mean: mean, sum: sum, tied: tied,
@@ -590,6 +619,7 @@
     FEATURES: FEATURES, BEDS_OR_MORE: BEDS_OR_MORE, PRICE_BIN: PRICE_BIN, PRICE_BIN_TOP: PRICE_BIN_TOP,
     defaultFilters: defaultFilters, filterRows: filterRows, summary: summary, monthly: monthly,
     priceHistogram: priceHistogram, groupTable: groupTable, locationCounts: locationCounts,
-    featureCounts: featureCounts, exploreFacts: exploreFacts, compare: compare, priceRuleEffect: priceRuleEffect
+    featureCounts: featureCounts, exploreFacts: exploreFacts, compare: compare, priceRuleEffect: priceRuleEffect,
+    methodsFacts: methodsFacts, floorMedians: floorMedians
   };
 });

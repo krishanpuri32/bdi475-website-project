@@ -28,6 +28,7 @@
         <a href="#q8">Q8</a>
         <a href="#q9">Q9</a>
         <a href="#q10">Q10</a>
+        <a href="#methods">Data and methods</a>
         <a href="estimator.html">Price estimator</a>
       </nav>
       <button type="button" class="btn theme-toggle" id="theme-toggle" aria-pressed="false">
@@ -346,6 +347,44 @@
         </details>
       </section>
 
+      <section class="question prose" id="methods">
+        <h2>Data and methods</h2>
+
+        <h3 class="sub-head">The price rule</h3>
+        <p id="m-price"></p>
+        <h3 class="sub-head">Cities and campus areas</h3>
+        <p id="m-places"></p>
+        <h3 class="sub-head">Days on market and dates</h3>
+        <p id="m-dom"></p>
+        <h3 class="sub-head">Missing values</h3>
+        <p id="m-missing"></p>
+        <h3 class="sub-head">Medians and ties</h3>
+        <p id="m-median"></p>
+        <h3 class="sub-head">No de-duplication</h3>
+        <p id="m-dedupe"></p>
+        <h3 class="sub-head">The tax rule in Q6</h3>
+        <p id="m-tax"></p>
+        <h3 class="sub-head">Why some medians differ from the data sheet</h3>
+        <p id="m-sheet"></p>
+
+        <h3 class="sub-head">Chart types</h3>
+        <ul class="plain-list">
+          <li><strong>Bar charts:</strong> Q1, Q6, Q7 and Q8 (horizontal bars), Q4 (a diverging bar chart, with increases and decreases on either side of zero) and Q9 (columns by month).</li>
+          <li><strong>Dumbbell chart:</strong> Q2, two points per city (mean and median) joined by a line.</li>
+          <li><strong>Slope chart:</strong> Q3, one line per city from its rank with all rows to its rank with valid prices.</li>
+          <li><strong>Dot plot:</strong> Q5, one dot per campus area on a thin stem.</li>
+          <li><strong>Histogram:</strong> Q10, with a line marking the median.</li>
+          <li><strong>In Explore:</strong> line charts of the monthly median price, a histogram of sale prices and a map.</li>
+        </ul>
+
+        <h3 class="sub-head">How the numbers were checked</h3>
+        <p>Every answer is computed twice, by two separate pieces of code. <a href="https://github.com/krishanpuri32/bdi475-website-project/blob/main/scripts/answer_key.py"><code>scripts/answer_key.py</code></a> computes reference answers for Q1 to Q10 with pandas, straight from the CSV. The page computes its numbers in the browser with <a href="https://github.com/krishanpuri32/bdi475-website-project/blob/main/js/compute.js"><code>js/compute.js</code></a>. <a href="https://github.com/krishanpuri32/bdi475-website-project/blob/main/scripts/check_answers.js"><code>scripts/check_answers.js</code></a> runs that same file outside the browser and compares the two, value by value. It also checks the Explore calculations against the answer key and against each other. <span id="m-check-count"></span> How each session went, including what went wrong, is in the <a href="https://github.com/krishanpuri32/bdi475-website-project/tree/main/docs/sessions">session record</a>.</p>
+
+        <h3 class="sub-head">Data source</h3>
+        <p id="m-cite"></p>
+        <p>The dataset&rsquo;s description sheet, with its warnings, is in the repository: <a href="https://github.com/krishanpuri32/bdi475-website-project/blob/main/docs/data_description_sheet.md"><code>docs/data_description_sheet.md</code></a>. Map tiles are by Esri; the map itself is drawn with Leaflet and the charts with Apache ECharts.</p>
+      </section>
+
       <section class="more" id="more">
         <h2>Price estimator</h2>
         <p>Want a number for one home? The <a href="estimator.html">price estimator</a> gives an estimated sale price and a likely range for a home you describe, in any city in the data. It uses its own model and its own row rules, which are explained on that page.</p>
@@ -375,6 +414,7 @@
   <script src="js/explore-map.js"></script>
   <script src="js/explore-compare.js"></script>
   <script src="js/explore-table.js"></script>
+  <script src="js/methods.js"></script>
   <script src="js/url.js"></script>
   <script>App.start();</script>
 </body>
