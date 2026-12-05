@@ -21,6 +21,8 @@
         <a href="#q6">Q6</a>
         <a href="#q7">Q7</a>
         <a href="#q8">Q8</a>
+        <a href="#q9">Q9</a>
+        <a href="#q10">Q10</a>
         <a href="estimator.html">Price estimator</a>
       </nav>
     </div>
@@ -174,6 +176,57 @@
         <details>
           <summary>Table of values</summary>
           <div id="q8-table"></div>
+        </details>
+      </section>
+
+      <section class="question" id="q9">
+        <h2><span class="q-label">Q9</span>For a chosen city and year, how many sales were recorded in each month?</h2>
+        <p class="scope" id="q9-scope"></p>
+        <div class="controls">
+          <label for="q9-city">City
+            <select id="q9-city"></select>
+          </label>
+          <label for="q9-year">Year
+            <select id="q9-year"></select>
+          </label>
+        </div>
+        <div class="answer" id="q9-answer" aria-live="polite"></div>
+        <figure class="chart-figure">
+          <h3 class="chart-title" id="q9-title">Sales recorded each month</h3>
+          <p class="chart-sub" id="q9-sub">The month with the most sales is in the accent color.</p>
+          <div class="chart" id="q9-chart" role="img" aria-labelledby="q9-title"></div>
+          <p class="empty" id="q9-empty" hidden></p>
+        </figure>
+        <details>
+          <summary>Table of values</summary>
+          <div id="q9-table"></div>
+        </details>
+      </section>
+
+      <section class="question" id="q10">
+        <h2><span class="q-label">Q10</span>For a chosen campus area, budget and bedroom minimum, how far from campus are the homes?</h2>
+        <p class="scope" id="q10-scope"></p>
+        <div class="controls">
+          <label for="q10-campus">Campus area
+            <select id="q10-campus"></select>
+          </label>
+          <label for="q10-budget">Maximum budget ($)
+            <input type="number" id="q10-budget" min="0" step="1000" value="400000" inputmode="numeric">
+          </label>
+          <label for="q10-beds">Minimum bedrooms
+            <input type="number" id="q10-beds" class="narrow" min="0" step="1" value="3" inputmode="numeric">
+          </label>
+        </div>
+        <div class="answer" id="q10-answer" aria-live="polite"></div>
+        <figure class="chart-figure">
+          <h3 class="chart-title" id="q10-title">Distance to campus of the matching sales</h3>
+          <p class="chart-sub" id="q10-sub"></p>
+          <div class="chart" id="q10-chart" role="img" aria-labelledby="q10-title"></div>
+          <p class="empty" id="q10-empty" hidden></p>
+        </figure>
+        <details>
+          <summary>Table of values</summary>
+          <div id="q10-table"></div>
         </details>
       </section>
 

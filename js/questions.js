@@ -395,4 +395,118 @@
   }
   App.register(renderQ8);
   onChange(["q8-min", "q8-max"], renderQ8);
+
+  function fillSelect(id, labels, values, chosen) {
+    var el = $(id);
+    if (el.options.length) return;
+    labels.forEach(function (label, i) {
+      var o = document.createElement("option");
+      o.value = values[i]; o.textContent = label;
+      if (label === chosen) o.selected = true;
+      el.appendChild(o);
+    });
+  }
+
+  // ---------- Q9: sales recorded in each month for a city and year ----------
+  function renderQ9() {
+    var t = App.theme(), f = App.facts, ds = App.ds, narrow = App.isNarrow("q9-chart");
+    fillSelect("q9-city", ds.cities, ds.cities.map(function (_, i) { return i; }), "Champaign, IL");
+    fillSelect("q9-year", f.years.map(String), f.years, "2025");
+    var r = Compute.q9(ds, +$("q9-city").value, +$("q9-year").value);
+    $("q9-scope").textContent = "Uses all rows with a sale date, with no price rule. The data covers sales from " +
+      fmt.date(f.firstSaleDate) + " to " + fmt.date(f.lastSaleDate) + ", so a month outside that span shows 0.";
+    $("q9-title").textContent = "Sales recorded each month in " + r.city + ", " + r.year;
+    var busy = r.busiestMonths.map(function (m) { return fmt.months[m - 1]; });
+    $("q9-answer").innerHTML = !r.total
+      ? "<p>No sales were recorded in " + esc(r.city) + " in " + r.year + ".</p>"
+      : "<p>" + esc(r.city) + " recorded " + strong(fmt.sales(r.total)) + " in " + r.year + ". " +
+        (busy.length === 1
+          ? "The month with the most sales was " + hl(busy[0]) + ", with " + strong(fmt.num(r.busiestCount)) + "."
+          : "The most sales in a month was " + strong(fmt.num(r.busiestCount)) + ", in " + hl(fmt.list(busy)) + " (a " + fmt.wayTie(busy.length) + ").") +
+        "</p>";
+    var isBusy = function (i) { return r.busiestMonths.indexOf(i + 1) !== -1; };
+    App.draw("q9-chart", {
+      grid: { left: 12, right: 12, top: 48, bottom: 44, containLabel: true },
+      tooltip: { trigger: "item", formatter: function (p) {
+        return tipHead(fmt.months[p.dataIndex] + " " + r.year) + tipLine("Sales recorded", fmt.num(r.counts[p.dataIndex]));
+      } },
+      xAxis: App.categoryAxis(narrow ? fmt.monthsShort.map(function (m) { return m.charAt(0); }) : fmt.monthsShort, {
+        name: "Month of sale, " + r.year, nameLocation: "middle", nameGap: 30
+      }),
+      yAxis: App.valueAxis("Sales recorded", fmt.num, App.nameOnTop({ minInterval: 1 })),
+      series: [{
+        type: "bar", barMaxWidth: 46, cursor: "default",
+        data: r.counts.map(function (n, i) {
+          return { value: n, itemStyle: { color: isBusy(i) ? t.accent : t.bar },
+                   label: { fontWeight: isBusy(i) ? 700 : 400 } };
+        }),
+        label: { show: true, position: "top", color: t.text, fontSize: narrow ? 10.5 : 12.5,
+                 formatter: function (p) { return fmt.num(p.value); } }
+      }]
+    }, 360);
+    App.table("q9-table", [
+      { head: "Month", cell: function (x) { return fmt.months[x.m]; } },
+      { head: "Sales recorded", cell: function (x) { return fmt.num(x.n); } }
+    ], r.counts.map(function (n, m) { return { m: m, n: n }; }), function (x) { return isBusy(x.m); });
+  }
+  App.register(renderQ9);
+  onChange(["q9-city", "q9-year"], renderQ9);
+
+  // ---------- Q10: median miles to campus for a campus area, budget and bedroom minimum ----------
+  function renderQ10() {
+    var t = App.theme(), f = App.facts, ds = App.ds, narrow = App.isNarrow("q10-chart");
+    fillSelect("q10-campus", ds.campusAreas, ds.campusAreas.map(function (_, i) { return i; }), "University of Illinois Urbana-Champaign");
+    var r = Compute.q10(ds, +$("q10-campus").value, App.readNumber("q10-budget"), App.readNumber("q10-beds"));
+    $("q10-scope").textContent = "Uses sales with a valid price in the chosen campus area, at or under the budget, with at least the chosen number of bedrooms. " +
+      "Distance is straight-line miles to the campus landmark. A blank box means no limit.";
+    var conditions = (r.budget === null ? "at any valid price" : "at or under " + fmt.usd(r.usedBudget)) +
+      (r.minBeds === null ? ", with any number of bedrooms" : ", with " + fmt.dec(r.minBeds) + " or more bedrooms");
+    var note = r.budgetLowered ? "<p class=\"note\">Sales above " + fmt.usd(f.priceMax) + " are never counted, so a budget above that gives the same answer as " +
+      fmt.usd(f.priceMax) + ".</p>" : "";
+    $("q10-title").textContent = "Distance to campus of the matching sales, " + App.shortName(r.campusArea);
+    $("q10-sub").textContent = "Each bar counts the sales in a band " + fmt.dec(r.binWidth) + " miles wide. The line marks the median.";
+    if (!r.sales) {
+      var none = "No sales near " + r.campusArea + " are " + conditions + ", so there is no median distance.";
+      $("q10-answer").innerHTML = "<p>" + esc(none) + "</p>" + note;
+      App.draw("q10-chart", null, null, none);
+      $("q10-table").innerHTML = "";
+      return;
+    }
+    $("q10-answer").innerHTML =
+      "<p>Near " + esc(r.campusArea) + ", " + strong(fmt.sales(r.sales)) + (r.sales === 1 ? " is " : " are ") + esc(conditions) +
+      ". The median distance to campus of " + (r.sales === 1 ? "that sale" : "those sales") + " is " + hl(fmt.miles(r.medianMiles)) + ".</p>" + note;
+    var bandLabel = function (b) { return fmt.dec(b.from) + " to " + fmt.dec(b.to - 0.1) + " miles"; };
+    App.draw("q10-chart", {
+      grid: { left: 12, right: 18, top: 58, bottom: 44, containLabel: true },
+      tooltip: { trigger: "item", formatter: function (p) {
+        var b = r.bins[p.dataIndex];
+        return b ? tipHead(bandLabel(b)) + tipLine("Sales", fmt.num(b.count)) : "";
+      } },
+      xAxis: App.valueAxis("Miles to campus", fmt.dec, {
+        min: 0, max: Math.ceil(f.milesMax), nameGap: 30, interval: narrow ? 4 : 2, splitLine: { show: false },
+        axisLine: { show: true, lineStyle: { color: t.border } }
+      }),
+      yAxis: App.valueAxis("Sales", fmt.num, App.nameOnTop({ minInterval: 1, nameGap: 30 })),
+      series: [
+        { type: "custom", cursor: "default", encode: { x: [0, 1], y: 2 },
+          data: r.bins.map(function (b) { return [b.from, b.to, b.count]; }),
+          renderItem: function (params, api) {
+            var a = api.coord([api.value(0), api.value(2)]), b = api.coord([api.value(1), 0]);
+            return { type: "rect", shape: { x: a[0] + 0.5, y: a[1], width: Math.max(b[0] - a[0] - 1, 1), height: b[1] - a[1] },
+                     style: { fill: t.bar } };
+          } },
+        { type: "line", data: [], silent: true,
+          markLine: { symbol: "none", silent: true, data: [{ xAxis: r.medianMiles }],
+                      lineStyle: { color: t.accent, width: 2.5, type: "solid" },
+                      label: { formatter: "Median " + fmt.miles(r.medianMiles), color: t.accent, fontWeight: 700,
+                               fontSize: narrow ? 11.5 : 13, position: "end" } } }
+      ]
+    }, 360);
+    App.table("q10-table", [
+      { head: "Miles to campus", cell: function (b) { return bandLabel(b).replace(" miles", ""); } },
+      { head: "Sales", cell: function (b) { return fmt.num(b.count); } }
+    ], r.bins, function (b) { return r.medianMiles >= b.from && r.medianMiles < b.to; });
+  }
+  App.register(renderQ10);
+  onChange(["q10-campus", "q10-budget", "q10-beds"], renderQ10);
 })();

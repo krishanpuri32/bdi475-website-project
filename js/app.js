@@ -150,6 +150,12 @@
       splitLine: { lineStyle: { color: t.grid } }
     }, extra || {});
   };
+  // Puts a vertical axis's name above the axis, read left to right, instead of turned on its side.
+  App.nameOnTop = function (extra) {
+    var t = App.theme();
+    return Object.assign({ nameLocation: "end", nameGap: 22,
+      nameTextStyle: { color: t.muted, fontSize: 12.5, align: "left", padding: [0, 0, 0, -18] } }, extra || {});
+  };
   App.categoryAxis = function (labels, extra) {
     var t = App.theme();
     return Object.assign({
