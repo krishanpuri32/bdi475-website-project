@@ -9,3 +9,4 @@ Each directive is copied here unchanged at the start of its session, and each ou
 | Session | Date | Model | Scope | Directive | Output | Commits |
 |---|---|---|---|---|---|---|
 | S4 | 2026-12-05 | Claude Fable 5.2 (`claude-fable-5-2`), in Claude Code, local | Site data file, new main page, Q1 to Q10 with charts, number check against a pandas answer key | [S4_directive.md](S4_directive.md) | [S4_output.md](S4_output.md) | `d0485b6` to the commit that adds `S4_output.md` (first parent `7bb60ef`) |
+| S5 | 2026-12-05 | Claude Fable 5.2 (`claude-fable-5-2`), in Claude Code, local | Explore section with the ten required features, Insights, Data and methods, new README, extended number check | [S5_directive.md](S5_directive.md) | [S5_output.md](S5_output.md) | `dd7d293` to the commit that adds `S5_output.md` (first parent `6b5196e`) |
