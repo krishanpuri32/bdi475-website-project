@@ -28,6 +28,7 @@
         <a href="#q8">Q8</a>
         <a href="#q9">Q9</a>
         <a href="#q10">Q10</a>
+        <a href="#insights">Insights</a>
         <a href="#methods">Data and methods</a>
         <a href="estimator.html">Price estimator</a>
       </nav>
@@ -347,6 +348,26 @@
         </details>
       </section>
 
+      <section class="question prose" id="insights">
+        <h2>Insights</h2>
+
+        <h3 class="sub-head">P1. Data quality: prices that cannot be right</h3>
+        <div class="answer" id="p1-text"></div>
+        <div id="p1-table"></div>
+        <p class="note" id="p1-table-note"></p>
+        <p class="word-count" id="p1-words"></p>
+
+        <h3 class="sub-head">P2. Working with a coding agent</h3>
+        <div class="answer" id="p2-text">
+          <p>I prefer the coding agent. In a notebook I would write each pandas step myself and see each result as I went. Here I wrote directives, the agent wrote the code, and my job became deciding what to build and checking the numbers.</p>
+          <p>The check I relied on most was computing every answer twice. A separate planning session worked the answers out in pandas, the site computes them in JavaScript, and a script compares the two. They agree on <span id="p2-count">every value</span>. That comparison is what made me trust numbers I did not write.</p>
+          <p>The agent made mistakes. In its first draft of this page it typed counts, such as the number of towns, into the text instead of computing them, and fixed that when it reread the file. While it was writing a session report, a quoting slip made the shell rerun several commands. Nothing was harmed, but it could have pushed early. I know about both only because the agent is required to report its own mistakes. Another mistake was caught in review during Part 1: the estimator page&rsquo;s accuracy sentence stated the error the wrong way round. It was found by reading the page against the script and fixed in the next session.</p>
+          <p>The interactive site itself, with filters, a map and charts that recompute, would have been much harder in a notebook. What is harder with an agent is that I cannot see every intermediate table, so the independent check matters more.</p>
+        </div>
+        <p class="note">The session directives and the agent&rsquo;s reports, including its mistakes, are in the <a href="https://github.com/krishanpuri32/bdi475-website-project/tree/main/docs/sessions">session record</a>.</p>
+        <p class="word-count" id="p2-words"></p>
+      </section>
+
       <section class="question prose" id="methods">
         <h2>Data and methods</h2>
 
@@ -414,6 +435,7 @@
   <script src="js/explore-map.js"></script>
   <script src="js/explore-compare.js"></script>
   <script src="js/explore-table.js"></script>
+  <script src="js/insights.js"></script>
   <script src="js/methods.js"></script>
   <script src="js/url.js"></script>
   <script>App.start();</script>
