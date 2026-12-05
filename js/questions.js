@@ -171,4 +171,110 @@
       { head: "Change", cell: function (x) { return x.moved ? moveText(x) : "none"; } }
     ], rows, function (x) { return x.moved !== 0; });
   });
+
+  // ---------- Q4: percent change in median price, 2024 to 2025, by campus area ----------
+  App.register(function () {
+    var r = Compute.q4(App.ds), t = App.theme(), rows = r.table, up = r.largestIncrease, down = r.decreases;
+    var detail = function (x) {
+      return esc(x.name) + ", " + strong(fmt.pctSigned(x.pctChange)) + " (median " + fmt.usd(x.median2024) +
+        " in 2024, " + fmt.usd(x.median2025) + " in 2025)";
+    };
+    var rose = rows.filter(function (x) { return x.pctChange > 0; }).length;
+    $("q4-scope").textContent = "Uses sales with a valid price and a sale date in 2024 or 2025. " +
+      "Change = (2025 median − 2024 median) ÷ 2024 median.";
+    var html = "<p>" + (up.length
+      ? "The largest increase was in " + hl(fmt.list(Compute.names(up))) + ": " + strong(fmt.pctSigned(up[0].pctChange)) +
+        (up.length === 1 ? ", from a median of " + fmt.usd(up[0].median2024) + " in 2024 to " + fmt.usd(up[0].median2025) + " in 2025" : "") + "."
+      : "No campus area had an increase.") + "</p>";
+    html += down.length
+      ? "<p>" + strong(fmt.num(down.length) + (down.length === 1 ? " campus area" : " campus areas")) + " had a decrease:</p><ul>" +
+        down.map(function (x) { return "<li>" + detail(x) + "</li>"; }).join("") + "</ul>"
+      : "<p>No campus area had a decrease.</p>";
+    html += "<p>In all, the median rose in " + rose + " of the " + rows.length + " campus areas.</p>";
+    $("q4-answer").innerHTML = html;
+    App.hbar("q4-chart", {
+      axisName: "Change in median sale price, 2024 to 2025", axisNameShort: "Change in median sale price", categoryName: "Campus area",
+      axisFormat: function (v) { return fmt.pctSigned(v).replace(".00", ""); },
+      rows: rows.map(function (x) {
+        var isTop = has(up, x);
+        return { label: App.shortName(x.name), value: x.pctChange, bold: isTop || x.pctChange < 0,
+                 color: x.pctChange < 0 ? t.down : x.pctChange > 0 ? t.up : t.bar,
+                 opacity: x.pctChange > 0 && !isTop ? 0.5 : 1,
+                 text: fmt.pctSigned(x.pctChange),
+                 tip: tipHead(x.name) + tipLine("Change", fmt.pctSigned(x.pctChange)) +
+                   tipLine("2024 median", fmt.usd(x.median2024) + " (" + fmt.sales(x.sales2024) + ")") +
+                   tipLine("2025 median", fmt.usd(x.median2025) + " (" + fmt.sales(x.sales2025) + ")") };
+      })
+    });
+    App.table("q4-table", [
+      { head: "Campus area", cell: function (x) { return esc(x.name); } },
+      { head: "2024 median", cell: function (x) { return fmt.usd(x.median2024); } },
+      { head: "2024 sales", cell: function (x) { return fmt.num(x.sales2024); } },
+      { head: "2025 median", cell: function (x) { return fmt.usd(x.median2025); } },
+      { head: "2025 sales", cell: function (x) { return fmt.num(x.sales2025); } },
+      { head: "Change", cell: function (x) { return fmt.pctSigned(x.pctChange); } }
+    ], rows, function (x) { return has(up, x) || x.pctChange < 0; });
+  });
+
+  // Words for one or several tied names: "X, at 27 days" or "a four-way tie at 7 days: A, B, C and D".
+  function tiedText(rows, value, mark) {
+    var listed = (mark || hl)(fmt.list(Compute.names(rows)));
+    return rows.length === 1 ? listed + ", at " + strong(value) : "a " + fmt.wayTie(rows.length) + " at " + strong(value) + ": " + listed;
+  }
+
+  // ---------- Q5: median days on market by campus area ----------
+  App.register(function () {
+    var r = Compute.q5(App.ds), t = App.theme(), rows = r.table;
+    $("q5-scope").textContent = "Uses the " + fmt.num(r.rowsUsed) + " sales with a valid price and both a list date and a contract date. " +
+      "Days on market = contract date − list date. A blank date is left out, not counted as zero.";
+    $("q5-answer").innerHTML =
+      "<p>The slowest campus area (highest median days on market) is " + tiedText(r.slowest, fmt.days(r.slowest[0].median)) + ".</p>" +
+      "<p>The fastest (lowest median) is " + tiedText(r.fastest, fmt.days(r.fastest[0].median), App.hl2) + ".</p>";
+    App.hbar("q5-chart", {
+      lollipop: true, axisName: "Median days on market", axisFormat: fmt.dec, categoryName: "Campus area",
+      rows: rows.map(function (x) {
+        var slow = has(r.slowest, x), fast = has(r.fastest, x);
+        return { label: App.shortName(x.name), value: x.median, bold: slow || fast,
+                 color: slow ? t.accent : fast ? t.accent2 : t.bar,
+                 text: fmt.days(x.median) + (slow ? " (slowest)" : fast ? " (fastest)" : ""), textShort: fmt.days(x.median),
+                 tip: tipHead(x.name) + tipLine("Median days on market", fmt.dec(x.median)) + tipLine("Sales used", fmt.num(x.sales)) };
+      })
+    });
+    App.table("q5-table", [
+      { head: "Campus area", cell: function (x) { return esc(x.name); } },
+      { head: "Median days on market", cell: function (x) { return fmt.dec(x.median); } },
+      { head: "Sales used", cell: function (x) { return fmt.num(x.sales); } }
+    ], rows, function (x) { return has(r.slowest, x) || has(r.fastest, x); });
+  });
+
+  // ---------- Q6: total tax as a percent of total sale price, by campus area ----------
+  App.register(function () {
+    var r = Compute.q6(App.ds), t = App.theme(), rows = r.table;
+    $("q6-scope").textContent = "Uses the " + fmt.num(r.rowsUsed) + " sales with a valid price and an annual tax amount above $0 and below 10% of the sale price. " +
+      "Tax burden = total annual tax ÷ total sale price.";
+    $("q6-answer").innerHTML =
+      "<p>The highest tax burden is in " + tiedText(r.highest, fmt.pct(r.highest[0].taxPct)) + " of the sale price.</p>" +
+      "<p>The lowest is in " + tiedText(r.lowest, fmt.pct(r.lowest[0].taxPct), App.hl2) + ".</p>";
+    App.hbar("q6-chart", {
+      axisName: "Total annual property tax as a percent of total sale price", axisNameShort: "Tax as a percent of sale price",
+      categoryName: "Campus area",
+      axisFormat: function (v) { return fmt.dec(v) + "%"; },
+      rows: rows.map(function (x) {
+        var high = has(r.highest, x), low = has(r.lowest, x);
+        return { label: App.shortName(x.name), value: x.taxPct, bold: high || low,
+                 color: high ? t.accent : low ? t.accent2 : t.bar,
+                 text: fmt.pct(x.taxPct) + (high ? " (highest)" : low ? " (lowest)" : ""), textShort: fmt.pct(x.taxPct),
+                 tip: tipHead(x.name) + tipLine("Tax as a percent of price", fmt.pct(x.taxPct)) +
+                   tipLine("Total annual tax", fmt.usd0(x.tax)) + tipLine("Total sale price", fmt.usd0(x.price)) +
+                   tipLine("Sales used", fmt.num(x.sales)) };
+      })
+    });
+    App.table("q6-table", [
+      { head: "Campus area", cell: function (x) { return esc(x.name); } },
+      { head: "Tax as a percent of price", cell: function (x) { return fmt.pct(x.taxPct); } },
+      { head: "Total annual tax", cell: function (x) { return fmt.usd0(x.tax); } },
+      { head: "Total sale price", cell: function (x) { return fmt.usd0(x.price); } },
+      { head: "Sales used", cell: function (x) { return fmt.num(x.sales); } }
+    ], rows, function (x) { return has(r.highest, x) || has(r.lowest, x); });
+  });
 })();

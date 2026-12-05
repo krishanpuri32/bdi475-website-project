@@ -66,6 +66,7 @@
   };
   App.strong = function (text) { return "<strong>" + App.esc(text) + "</strong>"; };
   App.hl = function (text) { return '<span class="hl">' + App.esc(text) + "</span>"; };
+  App.hl2 = function (text) { return '<span class="hl2">' + App.esc(text) + "</span>"; };
 
   /* Short campus names for chart axes, where the full names do not fit.
      Text and tooltips use the full name. A name that is not listed is shown in full. */
@@ -157,8 +158,9 @@
   };
 
   /* Horizontal bar chart, first row at the top.
-     cfg.rows: [{ label, value (null = nothing to plot), color, text (label by the bar), tip (tooltip html) }]
-     cfg.axisName, cfg.axisFormat, cfg.categoryName
+     cfg.rows: [{ label, value (null = nothing to plot), color, opacity, bold, text (label by the bar),
+                  textShort (label on a narrow screen), tip (tooltip html) }]
+     cfg.axisName, cfg.axisNameShort (on a narrow screen), cfg.axisFormat, cfg.categoryName
      cfg.lollipop: draw a thin stem with a dot at the end instead of a bar. */
   App.hbar = function (id, cfg) {
     var t = App.theme(), rows = cfg.rows, narrow = App.isNarrow(id);
@@ -166,10 +168,13 @@
     var hasNegative = values.some(function (v) { return v < 0; });
     var lo = Math.min.apply(null, values.concat(0)), hi = Math.max.apply(null, values.concat(0));
     var pad = (hi - lo) * (narrow ? 0.5 : 0.28) || 1;
-    var labelStyle = { show: true, color: t.text, fontSize: narrow ? 11 : 12.5,
-                       formatter: function (p) { return rows[p.dataIndex].text; } };
+    var labelStyle = { show: true, color: t.text, opacity: 1, fontSize: narrow ? 11 : 12.5,
+                       formatter: function (p) {
+                         var r = rows[p.dataIndex];
+                         return narrow && r.textShort ? r.textShort : r.text;
+                       } };
     var data = rows.map(function (r, i) {
-      return { value: values[i], itemStyle: { color: r.color },
+      return { value: values[i], itemStyle: { color: r.color, opacity: r.opacity === undefined ? 1 : r.opacity },
                label: { position: values[i] < 0 ? "left" : "right", fontWeight: r.bold ? 700 : 400 } };
     });
     var series = [{
@@ -183,13 +188,14 @@
     App.draw(id, {
       grid: { left: 12, right: 12, top: 26, bottom: 40, containLabel: true },
       tooltip: { trigger: "item", formatter: function (p) { return rows[p.dataIndex].tip; } },
-      xAxis: App.valueAxis(cfg.axisName, cfg.axisFormat, {
+      xAxis: App.valueAxis(narrow && cfg.axisNameShort ? cfg.axisNameShort : cfg.axisName, cfg.axisFormat, {
         min: hasNegative ? lo - pad : 0, max: hi + pad, splitNumber: narrow ? 3 : 5,
         axisLabel: { color: t.muted, formatter: cfg.axisFormat, hideOverlap: true, showMinLabel: !hasNegative, showMaxLabel: false }
       }),
       yAxis: App.categoryAxis(rows.map(function (r) { return r.label; }), {
         inverse: true, name: cfg.categoryName, nameLocation: "start", nameGap: 10,
         nameTextStyle: { color: t.muted, fontSize: 12.5, align: "right" },
+        axisLine: { onZero: false, lineStyle: { color: t.border } },
         axisLabel: { color: t.text, interval: 0, fontSize: narrow ? 11 : 12.5 }
       }),
       series: series
