@@ -1,5 +1,7 @@
 # Decisions
 
+This file records Part 1 of the project, the price estimator, which now lives in `estimator.html`. The main page (`index.html`) was built later; its sessions are in `docs/sessions/`.
+
 How the site was built, what we corrected along the way, and what the data showed. Built in three sessions on 2026-11-15: Claude (Cowork) planned and reviewed each one, and Claude Code implemented it. Every number here comes from `site_data/model.json`, the report printed by `scripts/build_model.py`, `scripts/data_checks.py` or `scripts/second_source_check.sql`.
 
 ## Main build directives
