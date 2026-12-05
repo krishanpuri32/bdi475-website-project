@@ -277,4 +277,122 @@
       { head: "Sales used", cell: function (x) { return fmt.num(x.sales); } }
     ], rows, function (x) { return has(r.highest, x) || has(r.lowest, x); });
   });
+
+  // Redraws one question when any of its controls changes.
+  function onChange(ids, render) {
+    ids.forEach(function (id) {
+      $(id).addEventListener("input", render);
+      $(id).addEventListener("change", render);
+    });
+  }
+  var cityCount = function (r) {
+    var none = r.table.filter(function (x) { return x.sales === 0; });
+    if (!none.length) return "All " + r.table.length + " cities have at least one such sale.";
+    return r.citiesWithSales + " of the " + r.table.length + " cities have such a sale. " +
+      fmt.list(Compute.names(none).map(esc)) + (none.length === 1 ? " has" : " have") + " none, so " +
+      (none.length === 1 ? "it has" : "they have") + " no median and " + (none.length === 1 ? "is" : "are") + " left out of the comparison.";
+  };
+
+  // ---------- Q7: lowest median sale price for an exact number of bedrooms ----------
+  function renderQ7() {
+    var t = App.theme(), f = App.facts, beds = App.readNumber("q7-beds");
+    $("q7-beds").max = f.bedValues[f.bedValues.length - 1];
+    $("q7-scope").textContent = "Uses sales with a valid price and exactly the chosen number of bedrooms. " +
+      "Homes in the data have from " + f.bedValues[0] + " to " + f.bedValues[f.bedValues.length - 1] + " bedrooms.";
+    if (beds === null || Math.floor(beds) !== beds) {
+      var ask = "Enter a whole number of bedrooms to see the answer.";
+      $("q7-answer").innerHTML = "<p>" + ask + "</p>";
+      $("q7-title").textContent = "Median sale price by city";
+      App.draw("q7-chart", null, null, ask);
+      $("q7-table").innerHTML = "";
+      return;
+    }
+    var r = Compute.q7(App.ds, beds), top = r.answer;
+    var bedWord = beds === 1 ? "1 bedroom" : fmt.num(beds) + " bedrooms";
+    $("q7-title").textContent = "Median sale price by city, homes with exactly " + bedWord;
+    if (!r.sales) {
+      var none = "No sales with a valid price have exactly " + bedWord + ", so no city has a median to compare.";
+      $("q7-answer").innerHTML = "<p>" + esc(none) + "</p>";
+      App.draw("q7-chart", null, null, none);
+      $("q7-table").innerHTML = "";
+      return;
+    }
+    $("q7-answer").innerHTML =
+      "<p>For homes with exactly " + strong(bedWord) + ", the lowest median sale price is " +
+      (top.length === 1
+        ? "in " + hl(top[0].name) + ": " + strong(fmt.usd(top[0].median)) + " across " + fmt.sales(top[0].sales)
+        : "a " + fmt.wayTie(top.length) + " at " + strong(fmt.usd(top[0].median)) + ": " + hl(fmt.list(Compute.names(top)))) +
+      ".</p><p>" + fmt.sales(r.sales) + " in all. " + cityCount(r) + "</p>";
+    App.hbar("q7-chart", {
+      axisName: "Median sale price", axisFormat: fmt.usdAxis, categoryName: "City", padNarrow: 0.85, pad: 0.34,
+      rows: r.table.map(function (x) {
+        var isTop = has(top, x), noSales = x.sales === 0;
+        return { label: x.name, value: x.median, color: isTop ? t.accent : t.bar, bold: isTop, muted: noSales,
+                 text: noSales ? "no sales" : fmt.usd(x.median) + "  ·  " + fmt.sales(x.sales),
+                 textShort: noSales ? "no sales" : fmt.usd(x.median) + " · " + fmt.num(x.sales),
+                 tip: tipHead(x.name) + (noSales ? "<br>No sales with exactly " + esc(bedWord)
+                   : tipLine("Median sale price", fmt.usd(x.median)) + tipLine("Sales", fmt.num(x.sales))) };
+      })
+    });
+    App.table("q7-table", [
+      { head: "City", cell: function (x) { return esc(x.name); } },
+      { head: "Median sale price", cell: function (x) { return x.sales ? fmt.usd(x.median) : "no sales"; } },
+      { head: "Sales", cell: function (x) { return fmt.num(x.sales); } }
+    ], r.table, function (x) { return has(top, x); });
+  }
+  App.register(renderQ7);
+  onChange(["q7-beds"], renderQ7);
+
+  // ---------- Q8: shortest median days on market for a price range ----------
+  function renderQ8() {
+    var t = App.theme(), f = App.facts;
+    var r = Compute.q8(App.ds, App.readNumber("q8-min"), App.readNumber("q8-max")), top = r.answer;
+    var range = fmt.usd(r.usedMin) + " to " + fmt.usd(r.usedMax);
+    $("q8-scope").textContent = "Uses sales with a valid price inside the range (both ends included) and both a list date and a contract date. " +
+      "A blank box means no limit on that side.";
+    var note = "";
+    if ((r.minRaised || r.maxLowered) && !r.emptyRange) {
+      note = "<p class=\"note\">The price rule keeps every answer within " + fmt.usd(f.priceMin) + " to " + fmt.usd(f.priceMax) +
+        ", so the range used here is " + range + ".</p>";
+    }
+    $("q8-title").textContent = "Median days on market by city, sales from " + range;
+    var none = r.emptyRange
+      ? (r.max !== null && r.max < f.priceMin
+          ? "The maximum price is below " + fmt.usd(f.priceMin) + ", the lowest price the price rule allows, so no sales match."
+          : r.min !== null && r.min > f.priceMax
+            ? "The minimum price is above " + fmt.usd(f.priceMax) + ", the highest price the price rule allows, so no sales match."
+            : "The minimum price is above the maximum price, so no sales match. Raise the maximum or lower the minimum.")
+      : !r.sales ? "No sales with both dates have a price from " + range + ", so no city has a median to compare." : "";
+    if (none) {
+      $("q8-answer").innerHTML = "<p>" + esc(none) + "</p>" + note;
+      $("q8-title").textContent = "Median days on market by city";
+      App.draw("q8-chart", null, null, none);
+      $("q8-table").innerHTML = "";
+      return;
+    }
+    $("q8-answer").innerHTML =
+      "<p>For sales priced from " + strong(range) + ", the shortest median days on market is " +
+      (top.length === 1
+        ? "in " + hl(top[0].name) + ": " + strong(fmt.days(top[0].median)) + " across " + fmt.sales(top[0].sales)
+        : "a " + fmt.wayTie(top.length) + " at " + strong(fmt.days(top[0].median)) + ": " + hl(fmt.list(Compute.names(top)))) +
+      ".</p><p>" + fmt.sales(r.sales) + " used in all. " + cityCount(r) + "</p>" + note;
+    App.hbar("q8-chart", {
+      axisName: "Median days on market", axisFormat: fmt.dec, categoryName: "City", padNarrow: 0.85, pad: 0.34,
+      rows: r.table.map(function (x) {
+        var isTop = has(top, x), noSales = x.sales === 0;
+        return { label: x.name, value: x.median, color: isTop ? t.accent : t.bar, bold: isTop, muted: noSales,
+                 text: noSales ? "no sales" : fmt.days(x.median) + "  ·  " + fmt.sales(x.sales),
+                 textShort: noSales ? "no sales" : fmt.days(x.median) + " · " + fmt.num(x.sales),
+                 tip: tipHead(x.name) + (noSales ? "<br>No sales in this price range with both dates"
+                   : tipLine("Median days on market", fmt.dec(x.median)) + tipLine("Sales used", fmt.num(x.sales))) };
+      })
+    });
+    App.table("q8-table", [
+      { head: "City", cell: function (x) { return esc(x.name); } },
+      { head: "Median days on market", cell: function (x) { return x.sales ? fmt.dec(x.median) : "no sales"; } },
+      { head: "Sales used", cell: function (x) { return fmt.num(x.sales); } }
+    ], r.table, function (x) { return has(top, x); });
+  }
+  App.register(renderQ8);
+  onChange(["q8-min", "q8-max"], renderQ8);
 })();

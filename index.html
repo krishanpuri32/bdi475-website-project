@@ -19,6 +19,8 @@
         <a href="#q4">Q4</a>
         <a href="#q5">Q5</a>
         <a href="#q6">Q6</a>
+        <a href="#q7">Q7</a>
+        <a href="#q8">Q8</a>
         <a href="estimator.html">Price estimator</a>
       </nav>
     </div>
@@ -127,6 +129,51 @@
         <details>
           <summary>Table of values</summary>
           <div id="q6-table"></div>
+        </details>
+      </section>
+
+      <section class="question" id="q7">
+        <h2><span class="q-label">Q7</span>For a chosen number of bedrooms, which city has the lowest median sale price?</h2>
+        <p class="scope" id="q7-scope"></p>
+        <div class="controls">
+          <label for="q7-beds">Bedrooms (exactly)
+            <input type="number" id="q7-beds" class="narrow" min="1" step="1" value="3" inputmode="numeric">
+          </label>
+        </div>
+        <div class="answer" id="q7-answer" aria-live="polite"></div>
+        <figure class="chart-figure">
+          <h3 class="chart-title" id="q7-title">Median sale price by city</h3>
+          <p class="chart-sub" id="q7-sub">Each bar is labelled with the median and the number of sales. The lowest median is in the accent color.</p>
+          <div class="chart" id="q7-chart" role="img" aria-labelledby="q7-title"></div>
+          <p class="empty" id="q7-empty" hidden></p>
+        </figure>
+        <details>
+          <summary>Table of values</summary>
+          <div id="q7-table"></div>
+        </details>
+      </section>
+
+      <section class="question" id="q8">
+        <h2><span class="q-label">Q8</span>For a chosen price range, which city has the shortest median days on market?</h2>
+        <p class="scope" id="q8-scope"></p>
+        <div class="controls">
+          <label for="q8-min">Minimum price ($)
+            <input type="number" id="q8-min" min="0" step="1000" value="200000" inputmode="numeric">
+          </label>
+          <label for="q8-max">Maximum price ($)
+            <input type="number" id="q8-max" min="0" step="1000" value="400000" inputmode="numeric">
+          </label>
+        </div>
+        <div class="answer" id="q8-answer" aria-live="polite"></div>
+        <figure class="chart-figure">
+          <h3 class="chart-title" id="q8-title">Median days on market by city</h3>
+          <p class="chart-sub" id="q8-sub">Each bar is labelled with the median and the number of sales used. The shortest is in the accent color.</p>
+          <div class="chart" id="q8-chart" role="img" aria-labelledby="q8-title"></div>
+          <p class="empty" id="q8-empty" hidden></p>
+        </figure>
+        <details>
+          <summary>Table of values</summary>
+          <div id="q8-table"></div>
         </details>
       </section>
 

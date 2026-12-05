@@ -47,10 +47,12 @@
       var p = iso.split("-");
       return MONTHS[+p[1] - 1] + " " + +p[2] + ", " + p[0];
     },
-    // ["A", "B", "C"] -> "A, B and C"
+    // ["A", "B", "C"] -> "A, B and C". Names that contain a comma, such as
+    // "Savoy, IL", are separated by semicolons when there are three or more.
     list: function (items) {
       if (items.length <= 1) return items.join("");
-      return items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+      var sep = items.length > 2 && items.some(function (x) { return x.indexOf(",") !== -1; }) ? "; " : ", ";
+      return items.slice(0, -1).join(sep) + (sep === "; " ? "; and " : " and ") + items[items.length - 1];
     },
     // 2 -> "two-way", used for ties
     wayTie: function (n) {
@@ -134,7 +136,8 @@
   };
 
   // True when the chart's box is narrow (a phone), so labels can be shortened.
-  App.isNarrow = function (id) { return $(id).clientWidth < 520; };
+  // Measured on the figure around the chart, because the chart's own box has no width while it is hidden.
+  App.isNarrow = function (id) { return $(id).parentNode.clientWidth < 520; };
 
   // Shared axis pieces.
   App.valueAxis = function (name, formatter, extra) {
@@ -161,13 +164,14 @@
      cfg.rows: [{ label, value (null = nothing to plot), color, opacity, bold, text (label by the bar),
                   textShort (label on a narrow screen), tip (tooltip html) }]
      cfg.axisName, cfg.axisNameShort (on a narrow screen), cfg.axisFormat, cfg.categoryName
+     cfg.pad, cfg.padNarrow: empty room past the longest bar for its label, as a share of the axis.
      cfg.lollipop: draw a thin stem with a dot at the end instead of a bar. */
   App.hbar = function (id, cfg) {
     var t = App.theme(), rows = cfg.rows, narrow = App.isNarrow(id);
     var values = rows.map(function (r) { return r.value === null ? 0 : r.value; });
     var hasNegative = values.some(function (v) { return v < 0; });
     var lo = Math.min.apply(null, values.concat(0)), hi = Math.max.apply(null, values.concat(0));
-    var pad = (hi - lo) * (narrow ? 0.5 : 0.28) || 1;
+    var pad = (hi - lo) * (narrow ? cfg.padNarrow || 0.5 : cfg.pad || 0.28) || 1;
     var labelStyle = { show: true, color: t.text, opacity: 1, fontSize: narrow ? 11 : 12.5,
                        formatter: function (p) {
                          var r = rows[p.dataIndex];
@@ -175,7 +179,8 @@
                        } };
     var data = rows.map(function (r, i) {
       return { value: values[i], itemStyle: { color: r.color, opacity: r.opacity === undefined ? 1 : r.opacity },
-               label: { position: values[i] < 0 ? "left" : "right", fontWeight: r.bold ? 700 : 400 } };
+               label: { position: values[i] < 0 ? "left" : "right", fontWeight: r.bold ? 700 : 400,
+                        color: r.muted ? t.muted : t.text } };
     });
     var series = [{
       type: "bar", data: data, barWidth: cfg.lollipop ? 3 : undefined, barMaxWidth: 20,
