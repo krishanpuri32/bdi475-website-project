@@ -169,6 +169,34 @@ h1, h2, h3 { line-height: 1.25; }
 .range-read { font-size: 0.85rem; margin: 0.4rem 0 0; font-weight: 400; }
 .range-note { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--accent); }
 
+/* Map */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.map-tools { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-bottom: 0.5rem; }
+.switch { border: 0; padding: 0; margin: 0; display: flex; gap: 0.25rem 1rem; flex-wrap: wrap; font-size: 0.92rem; }
+.switch label { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+.switch input { accent-color: var(--accent-2); }
+.map { height: 400px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); z-index: 0; }
+.leaflet-container { font: inherit; font-size: 0.85rem; background: var(--bg); }
+.map-marker { background: none; border: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.map-dot {
+  pointer-events: auto; cursor: pointer;
+  width: var(--dot, 14px); height: var(--dot, 14px); border-radius: 50%;
+  background: var(--accent-2); opacity: 0.8; border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--accent-2);
+}
+.map-marker.is-empty .map-dot { background: var(--surface); opacity: 1; }
+.map-marker.is-selected .map-dot { background: var(--accent); box-shadow: 0 0 0 2px var(--accent); opacity: 1; }
+.map-marker:hover .map-dot { opacity: 1; }
+.map-marker:focus { outline: none; }
+.map-marker:focus-visible .map-dot { outline: 3px solid var(--text); outline-offset: 2px; }
+.leaflet-bar a, .leaflet-bar a:hover { background: var(--surface); color: var(--text); border-bottom-color: var(--border); }
+.leaflet-bar a.leaflet-disabled { background: var(--bg); color: var(--text-muted); }
+.leaflet-container .leaflet-control-attribution { background: var(--surface); color: var(--text-muted); opacity: 0.92; }
+.leaflet-container .leaflet-control-attribution a { color: var(--link); }
+.leaflet-tooltip { background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: none; }
+.leaflet-tooltip-top::before { border-top-color: var(--border); }
+@media (max-width: 600px) { .map { height: 320px; } }
+
 /* Charts */
 .chart-figure { margin: 1rem 0 0.5rem; }
 .chart-title { font-size: 1.02rem; margin: 0; }
