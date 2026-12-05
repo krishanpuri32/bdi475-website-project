@@ -227,7 +227,12 @@
 
   // ---------- start ----------
 
-  var renderers = [];
+  var renderers = [], readyHooks = [], changeHooks = [];
+  // Runs once, after the data has loaded and before the first drawing (used to fill lists and attach controls).
+  App.onReady = function (fn) { readyHooks.push(fn); };
+  // Anything that changes a setting calls stateChanged(); the page address is kept up to date this way.
+  App.onStateChange = function (fn) { changeHooks.push(fn); };
+  App.stateChanged = function () { changeHooks.forEach(function (fn) { fn(); }); };
   // Each question registers a function that fills in its answer, chart and table.
   App.register = function (fn) { renderers.push(fn); };
   // Draws everything again, for example after the colors change.
@@ -252,6 +257,7 @@
         App.facts = Compute.facts(App.ds);
         $("loading").hidden = true;
         $("report").hidden = false;
+        readyHooks.forEach(function (fn) { fn(); });
         App.renderAll();
       })
       .catch(function (e) { fail("The sales data could not be loaded (" + e.message + "). Reload the page to try again."); });

@@ -13,6 +13,7 @@
     <div class="wrap">
       <p class="site-title"><a href="index.html">College-Town Home Sales</a></p>
       <nav class="site-nav" aria-label="Sections">
+        <a href="#explore">Explore</a>
         <a href="#q1">Q1</a>
         <a href="#q2">Q2</a>
         <a href="#q3">Q3</a>
@@ -38,6 +39,58 @@
     <p id="loading" class="status" role="status">Loading the home sales data…</p>
 
     <div id="report" hidden>
+      <section class="question explore" id="explore">
+        <h2>Explore the sales</h2>
+        <p class="scope" id="ex-intro"></p>
+
+        <h3 class="sub-head">Filters</h3>
+        <div class="controls filters" id="ex-filters">
+          <label for="ex-loc">Campus area or city
+            <select id="ex-loc"></select>
+          </label>
+          <label for="ex-year">Year of sale
+            <select id="ex-year"></select>
+          </label>
+          <label for="ex-beds">Bedrooms
+            <select id="ex-beds"></select>
+          </label>
+          <label for="ex-pmin">Minimum price ($)
+            <input type="number" id="ex-pmin" min="0" step="1000" placeholder="No minimum" inputmode="numeric">
+          </label>
+          <label for="ex-pmax">Maximum price ($)
+            <input type="number" id="ex-pmax" min="0" step="1000" placeholder="No maximum" inputmode="numeric">
+          </label>
+          <div class="filter-actions">
+            <button type="button" class="btn" id="ex-reset">Reset filters</button>
+          </div>
+        </div>
+        <p class="note" id="ex-price-note" aria-live="polite"></p>
+
+        <p class="answer" id="ex-summary" aria-live="polite"></p>
+        <div class="empty" id="ex-empty" hidden>
+          <span id="ex-empty-text"></span>
+          <button type="button" class="btn" id="ex-empty-reset">Reset filters</button>
+        </div>
+
+        <h3 class="sub-head">Key numbers</h3>
+        <dl class="keys" id="ex-keys"></dl>
+
+        <div class="chart-pair">
+          <figure class="chart-figure">
+            <h3 class="chart-title" id="ex-month-title">Median sale price by month of sale</h3>
+            <p class="chart-sub">Hover or tap a point for the month's median and its number of sales.</p>
+            <div class="chart" id="ex-month-chart" role="img" aria-labelledby="ex-month-title"></div>
+            <p class="empty" id="ex-month-empty" hidden></p>
+          </figure>
+          <figure class="chart-figure">
+            <h3 class="chart-title" id="ex-price-title">Sale prices of the matching sales</h3>
+            <p class="chart-sub" id="ex-price-sub"></p>
+            <div class="chart" id="ex-price-chart" role="img" aria-labelledby="ex-price-title"></div>
+            <p class="empty" id="ex-price-empty" hidden></p>
+          </figure>
+        </div>
+      </section>
+
       <section class="question" id="q1">
         <h2><span class="q-label">Q1</span>Which city has the highest median sale price?</h2>
         <p class="scope" id="q1-scope"></p>
@@ -250,6 +303,7 @@
   <script src="js/compute.js"></script>
   <script src="js/app.js"></script>
   <script src="js/questions.js"></script>
+  <script src="js/explore.js"></script>
   <script>App.start();</script>
 </body>
 </html>
