@@ -5,8 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>College-town home price estimator</title>
   <link rel="icon" href="data:,">
+  <script src="js/theme.js"></script>
   <style>
     :root { color-scheme: light dark; }
+    /* Follows the light or dark choice made on the main page (js/theme.js). */
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
     body {
       max-width: 40rem;
       margin: 0 auto;

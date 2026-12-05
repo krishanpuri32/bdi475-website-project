@@ -269,6 +269,23 @@
     });
   };
 
+  // ---------- light and dark toggle (the theme itself is set by js/theme.js) ----------
+  App.onReady(function () {
+    var btn = $("theme-toggle");
+    var label = function () {
+      var dark = Theme.current() === "dark";
+      btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      $("theme-toggle-text").textContent = dark ? "Light mode" : "Dark mode";
+    };
+    btn.addEventListener("click", function () {
+      Theme.set(Theme.current() === "dark" ? "light" : "dark");
+      App.stateChanged();
+    });
+    // Charts and the map read their colors when they draw, so a change of theme redraws them.
+    Theme.onChange(function () { label(); App.renderAll(); });
+    label();
+  });
+
   // ---------- intro ----------
 
   App.register(function () {
