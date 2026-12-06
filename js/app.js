@@ -245,6 +245,19 @@
     el.textContent = message;
   }
 
+  /* Charts are drawn on a canvas, which uses whatever font is ready at that moment. So the first
+     drawing waits for the site's text font, but never longer than two seconds. If the font
+     arrives later than that, everything is drawn once more. */
+  function fontsReady() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var family = App.theme().font.split(",")[0];
+    var load = Promise.all(["400", "600", "700"].map(function (w) { return document.fonts.load(w + " 13px " + family); }));
+    var late = false;
+    load.then(function () { if (late && App.ready) App.renderAll(); }, function () {});
+    return Promise.race([load, new Promise(function (r) { setTimeout(function () { late = true; r(); }, 2000); })])
+      .catch(function () {});
+  }
+
   App.start = function () {
     if (typeof echarts === "undefined") {
       fail("The chart library could not be loaded. Check your connection and reload the page.");
@@ -253,16 +266,20 @@
     // The summary of the last number check is optional: the page works without it.
     fetch("site_data/check.json")
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (json) { App.check = json; if (App.ds) App.renderAll(); })
+      .then(function (json) { App.check = json; if (App.ready) App.renderAll(); })
       .catch(function () { App.check = null; });
     fetch("site_data/sales.json")
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (json) {
         App.ds = Compute.prepare(json);
         App.facts = Compute.facts(App.ds);
+        return fontsReady();
+      })
+      .then(function () {
         $("loading").hidden = true;
         $("report").hidden = false;
         readyHooks.forEach(function (fn) { fn(); });
+        App.ready = true;
         App.renderAll();
       })
       .catch(function (e) { fail("The sales data could not be loaded (" + e.message + "). Reload the page to try again."); });
@@ -270,7 +287,7 @@
     var timer = null;
     window.addEventListener("resize", function () {
       clearTimeout(timer);
-      timer = setTimeout(function () { if (App.ds) App.renderAll(); }, 150);
+      timer = setTimeout(function () { if (App.ready) App.renderAll(); }, 150);
     });
   };
 

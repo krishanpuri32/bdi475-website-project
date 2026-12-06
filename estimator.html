@@ -6,29 +6,27 @@
   <title>College-town home price estimator</title>
   <link rel="icon" href="data:,">
   <script src="js/theme.js"></script>
+  <!-- Fonts: DM Sans and DM Serif Display (open source, SIL Open Font License), the Google Fonts
+       files as packaged by Fontsource, at a fixed version with integrity hashes. Both use font-display: swap. -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/dm-sans@5.2.8/wght.css"
+        integrity="sha384-O9/K5srz+MAeA76+uSPzklWYeN6muFFpp4tNf5SNLHi7uZlv4UNBUUnAdSCK1+Zn" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-serif-display@5.2.8/400.css"
+        integrity="sha384-sZhpmIyoKF9yq9rLGityLUIoJcwjW5hK91ukfGSaPiNrXOMHzTwo6IU+DzjpnjYa" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css">
   <style>
-    :root { color-scheme: light dark; }
-    /* Follows the light or dark choice made on the main page (js/theme.js). */
-    :root[data-theme="light"] { color-scheme: light; }
-    :root[data-theme="dark"] { color-scheme: dark; }
-    body {
-      max-width: 40rem;
-      margin: 0 auto;
-      padding: 2rem 1rem;
-      font-family: system-ui, sans-serif;
-      line-height: 1.5;
-    }
-    form { display: grid; grid-template-columns: max-content 1fr; gap: 0.6rem 1rem; align-items: center; }
-    form button { grid-column: 1 / -1; justify-self: start; padding: 0.4rem 1.2rem; font-size: 1rem; }
-    input, select { font-size: 1rem; padding: 0.25rem; max-width: 14rem; }
-    #result { margin-top: 1.5rem; padding: 1rem; border: 1px solid #8884; border-radius: 6px; }
-    #estimate { font-size: 2rem; font-weight: 600; margin: 0.25rem 0; }
+    /* Layout for this page only. Colors and fonts come from css/style.css. */
+    body { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem; }
+    h1 { font-size: var(--fs-h2); }
+    h2 { font-size: var(--fs-h3); margin-top: 2rem; }
+    form { display: grid; grid-template-columns: max-content 1fr; gap: 0.6rem 1rem; align-items: center; font-size: var(--fs-small); }
+    form label { font-weight: 600; }
+    form button { grid-column: 1 / -1; justify-self: start; }
+    form input, form select { font-size: var(--fs-small); padding: 0.35rem 0.5rem; max-width: 14rem; border: 1px solid var(--control-border); border-radius: 4px; background: var(--surface); color: var(--text); }
+    #result { margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+    #estimate { font-size: 2rem; font-weight: 600; margin: 0.25rem 0; color: var(--accent); font-variant-numeric: tabular-nums; }
     #range { font-weight: 600; }
-    table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
-    th, td { padding: 0.25rem 0.5rem; text-align: right; border-bottom: 1px solid #8884; }
-    th:first-child, td:first-child { text-align: left; }
-    .note { font-size: 0.9rem; opacity: 0.8; }
-    footer { margin-top: 3rem; font-size: 0.875rem; opacity: 0.75; }
+    footer { margin-top: 3rem; font-size: var(--fs-caption); color: var(--text-muted); }
   </style>
 </head>
 <body>
@@ -58,7 +56,7 @@
       <label for="miles">Miles to campus</label>
       <input id="miles" type="number" required step="0.1">
 
-      <button type="submit">Estimate</button>
+      <button type="submit" class="btn">Estimate</button>
     </form>
     <p class="note" id="limits"></p>
 
