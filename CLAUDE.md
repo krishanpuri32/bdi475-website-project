@@ -20,6 +20,7 @@ Rules:
   - Never de-duplicate rows. listing_id is the key.
   - When cities or campus areas tie, report all of them. Test for ties on unrounded values.
   - The estimator's row filters (living area, beds, baths) belong to the estimator only and never apply to Q1 to Q10.
+- Design: every color is defined once at the top of css/style.css (navy and gold, light and dark) and used by name; never write a color value anywhere else in the CSS, HTML or JavaScript (favicon.svg is the one exception). Use the type scale (--fs-*) and spacing scale (--sp-*) there for every size and gap. Fonts are DM Serif Display (headings only, never bold) and DM Sans. Headings, labels and buttons are in sentence case. Both pages share the stylesheet, header and footer. Record any further design round in docs/design_rounds.md.
 - Work in small steps.
 - After each change, tell me what you changed and how I can check it in my browser, on the live site or in the pull request. I don't install tools, run code or start a local server on my own computer, so don't ask me to.
 - Never put passwords, API keys or other secrets in any file.
