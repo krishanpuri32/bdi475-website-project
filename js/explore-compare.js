@@ -50,7 +50,7 @@
       }).join("") + "</tr></thead><tbody>" +
       rows.map(function (r) {
         return '<tr><th scope="row">' + esc(r[0]) + "</th>" + sides.map(function (s) { return "<td>" + r[1](s) + "</td>"; }).join("") + "</tr>";
-      }).join("") + "</tbody></table></div>";
+      }).join("") + "</tbody></table></div>" + App.scrollHint;
 
     var pts = sides[0].monthly;
     var empty = sides[0].sales + sides[1].sales === 0 ? "Neither place has a sale under these filters, so there is nothing to draw." : null;

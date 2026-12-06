@@ -222,7 +222,16 @@
         columns.map(function (c) { return "<td>" + c.cell(r) + "</td>"; }).join("") + "</tr>";
     }).join("");
     $(id).innerHTML = '<div class="table-scroll"><table><thead><tr>' + head + "</tr></thead><tbody>" +
-      body + "</tbody></table></div>";
+      body + "</tbody></table></div>" + App.scrollHint;
+  };
+  /* A line under a table that is wider than its box, so a phone reader knows there is more to the side.
+     It is shown only while the table really is cut off. */
+  App.scrollHint = '<p class="scroll-hint" hidden>Scroll sideways to see every column.</p>';
+  App.markOverflow = function () {
+    Array.prototype.forEach.call(document.querySelectorAll(".scroll-hint"), function (hint) {
+      var box = hint.previousElementSibling;
+      hint.hidden = !(box && box.clientWidth > 0 && box.scrollWidth > box.clientWidth + 1);
+    });
   };
 
   // ---------- start ----------
@@ -236,7 +245,7 @@
   // Each question registers a function that fills in its answer, chart and table.
   App.register = function (fn) { renderers.push(fn); };
   // Draws everything again, for example after the colors change.
-  App.renderAll = function () { renderers.forEach(function (fn) { fn(); }); };
+  App.renderAll = function () { renderers.forEach(function (fn) { fn(); }); App.markOverflow(); };
 
   function fail(message) {
     var el = $("loading");
@@ -284,6 +293,8 @@
       })
       .catch(function (e) { fail("The sales data could not be loaded (" + e.message + "). Reload the page to try again."); });
 
+    // A table inside a closed "Table of values" has no width until it is opened.
+    document.addEventListener("toggle", function () { App.markOverflow(); }, true);
     var timer = null;
     window.addEventListener("resize", function () {
       clearTimeout(timer);

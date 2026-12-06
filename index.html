@@ -20,26 +20,34 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to the report</a>
   <header class="site-header">
-    <div class="wrap">
+    <div class="wrap header-row">
       <p class="site-title"><a href="index.html">College-Town Home Sales</a></p>
       <nav class="site-nav" aria-label="Sections">
         <a href="#explore">Explore</a>
-        <a href="#q1">Q1</a>
-        <a href="#q2">Q2</a>
-        <a href="#q3">Q3</a>
-        <a href="#q4">Q4</a>
-        <a href="#q5">Q5</a>
-        <a href="#q6">Q6</a>
-        <a href="#q7">Q7</a>
-        <a href="#q8">Q8</a>
-        <a href="#q9">Q9</a>
-        <a href="#q10">Q10</a>
+        <details class="nav-menu" id="nav-questions">
+          <summary><span id="nav-questions-text">Questions</span>
+            <svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="nav-panel">
+            <a href="#q1"><span class="nav-q">Q1</span>Highest median sale price</a>
+            <a href="#q2"><span class="nav-q">Q2</span>Mean against median</a>
+            <a href="#q3"><span class="nav-q">Q3</span>Rank changes</a>
+            <a href="#q4"><span class="nav-q">Q4</span>Change from 2024 to 2025</a>
+            <a href="#q5"><span class="nav-q">Q5</span>Slowest and fastest areas</a>
+            <a href="#q6"><span class="nav-q">Q6</span>Property tax</a>
+            <a href="#q7"><span class="nav-q">Q7</span>Lowest price by bedrooms</a>
+            <a href="#q8"><span class="nav-q">Q8</span>Fastest sales by price range</a>
+            <a href="#q9"><span class="nav-q">Q9</span>Sales by month</a>
+            <a href="#q10"><span class="nav-q">Q10</span>Distance to campus</a>
+          </div>
+        </details>
         <a href="#insights">Insights</a>
         <a href="#methods">Data and methods</a>
         <a href="estimator.html">Price estimator</a>
       </nav>
-      <button type="button" class="btn theme-toggle" id="theme-toggle" aria-pressed="false">
+      <button type="button" class="btn btn-quiet theme-toggle" id="theme-toggle" aria-pressed="false">
         <svg class="icon icon-moon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.2 1.2a6.8 6.8 0 1 0 8.6 8.6A5.6 5.6 0 0 1 6.2 1.2z"/></svg>
         <svg class="icon icon-sun" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M8 .8v2.2M8 13v2.2M.8 8H3M13 8h2.2M2.9 2.9l1.6 1.6M11.5 11.5l1.6 1.6M2.9 13.1l1.6-1.6M11.5 4.5l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         <span id="theme-toggle-text">Dark mode</span>
@@ -47,7 +55,7 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main">
     <section class="intro">
       <h1>What home sales in college towns show</h1>
       <p id="intro-text"></p>
@@ -61,106 +69,132 @@
         <h2>Explore the sales</h2>
         <p class="scope" id="ex-intro"></p>
 
-        <h3 class="sub-head">Filters</h3>
-        <div class="controls filters" id="ex-filters">
-          <label for="ex-loc">Campus area or city
-            <select id="ex-loc"></select>
-          </label>
-          <label for="ex-year">Year of sale
-            <select id="ex-year"></select>
-          </label>
-          <label for="ex-beds">Bedrooms
-            <select id="ex-beds"></select>
-          </label>
-          <label for="ex-pmin">Minimum price ($)
-            <input type="number" id="ex-pmin" min="0" step="1000" placeholder="No minimum" inputmode="numeric">
-          </label>
-          <label for="ex-pmax">Maximum price ($)
-            <input type="number" id="ex-pmax" min="0" step="1000" placeholder="No maximum" inputmode="numeric">
-          </label>
-          <label for="ex-garage">Garage
-            <select id="ex-garage"></select>
-          </label>
-          <label for="ex-basement">Basement
-            <select id="ex-basement"></select>
-          </label>
-          <label for="ex-fireplace">Fireplace
-            <select id="ex-fireplace"></select>
-          </label>
-          <div class="wide ranges" id="ex-ranges"></div>
-          <div class="filter-actions wide">
-            <button type="button" class="btn" id="ex-reset">Reset filters</button>
-            <button type="button" class="btn" id="copy-link">Copy link to this view</button>
-            <span class="copy-status" id="copy-status" role="status"></span>
+        <div class="explore-grid">
+          <aside class="filter-panel" aria-label="Filters">
+            <details class="filter-box" id="ex-filter-box" open>
+              <summary>
+                <span class="filter-box-title">Filters</span>
+                <span class="filter-count" id="ex-filter-count"></span>
+                <svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </summary>
+              <div class="controls filters" id="ex-filters">
+                <div class="filter-group">
+                  <h3 class="group-head">Place and time</h3>
+                  <label for="ex-loc">Campus area or city
+                    <select id="ex-loc"></select>
+                  </label>
+                  <label for="ex-year">Year of sale
+                    <select id="ex-year"></select>
+                  </label>
+                  <div id="ex-range-miles"></div>
+                </div>
+                <div class="filter-group">
+                  <h3 class="group-head">Price and size</h3>
+                  <div class="field-pair">
+                    <label for="ex-pmin">Price from ($)
+                      <input type="number" id="ex-pmin" min="0" step="1000" placeholder="Any" inputmode="numeric">
+                    </label>
+                    <label for="ex-pmax">Price to ($)
+                      <input type="number" id="ex-pmax" min="0" step="1000" placeholder="Any" inputmode="numeric">
+                    </label>
+                  </div>
+                  <p class="note field-note" id="ex-price-note" aria-live="polite"></p>
+                  <label for="ex-beds">Bedrooms
+                    <select id="ex-beds"></select>
+                  </label>
+                  <div id="ex-range-sqft"></div>
+                  <div id="ex-range-built"></div>
+                </div>
+                <div class="filter-group">
+                  <h3 class="group-head">Home features</h3>
+                  <div id="ex-features"></div>
+                  <p class="note field-note" id="ex-feature-note"></p>
+                </div>
+              </div>
+            </details>
+            <div class="filter-actions">
+              <button type="button" class="btn btn-quiet" id="ex-reset">Reset filters</button>
+              <button type="button" class="btn btn-primary" id="copy-link">Copy link to this view</button>
+              <span class="copy-status" id="copy-status" role="status"></span>
+            </div>
+          </aside>
+
+          <div class="results">
+            <p class="answer" id="ex-summary" aria-live="polite"></p>
+            <div class="empty" id="ex-empty" hidden>
+              <span id="ex-empty-text"></span>
+              <button type="button" class="btn btn-primary" id="ex-empty-reset">Reset filters</button>
+            </div>
+
+            <div class="block block-first">
+              <h3 class="sub-head">Key numbers</h3>
+              <dl class="keys" id="ex-keys"></dl>
+            </div>
+
+            <div class="block">
+              <h3 class="sub-head" id="ex-map-title">Map</h3>
+              <div class="map-tools">
+                <fieldset class="switch">
+                  <legend class="visually-hidden">Markers to show</legend>
+                  <label><input type="radio" name="ex-map-mode" id="ex-map-city" checked><span>Cities</span></label>
+                  <label><input type="radio" name="ex-map-mode" id="ex-map-campus"><span>Campus areas</span></label>
+                </fieldset>
+                <button type="button" class="btn btn-quiet" id="ex-map-all">All locations</button>
+              </div>
+              <div class="map" id="ex-map" role="group" aria-labelledby="ex-map-title"></div>
+              <p class="note" id="ex-map-note" aria-live="polite"></p>
+            </div>
+
+            <div class="block">
+              <h3 class="sub-head">Prices</h3>
+              <figure class="chart-figure">
+                <h4 class="chart-title" id="ex-month-title">Median sale price by month of sale</h4>
+                <p class="chart-sub">Hover or tap a point for the month's median and its number of sales.</p>
+                <div class="chart" id="ex-month-chart" role="img" aria-labelledby="ex-month-title"></div>
+                <p class="empty" id="ex-month-empty" hidden></p>
+              </figure>
+              <figure class="chart-figure">
+                <h4 class="chart-title" id="ex-price-title">Sale prices of the matching sales</h4>
+                <p class="chart-sub" id="ex-price-sub"></p>
+                <div class="chart" id="ex-price-chart" role="img" aria-labelledby="ex-price-title"></div>
+                <p class="empty" id="ex-price-empty" hidden></p>
+              </figure>
+            </div>
+
+            <div class="block">
+              <h3 class="sub-head">Compare two places</h3>
+              <p class="note" id="ex-cmp-note"></p>
+              <div class="controls control-bar">
+                <label for="ex-cmp-a">First place
+                  <select id="ex-cmp-a"></select>
+                </label>
+                <label for="ex-cmp-b">Second place
+                  <select id="ex-cmp-b"></select>
+                </label>
+              </div>
+              <div id="ex-cmp-table" aria-live="polite"></div>
+              <figure class="chart-figure">
+                <h4 class="chart-title" id="ex-cmp-title">Median sale price by month</h4>
+                <p class="chart-sub">A month with no sale in a place leaves a gap in its line.</p>
+                <div class="chart" id="ex-cmp-chart" role="img" aria-labelledby="ex-cmp-title"></div>
+                <p class="empty" id="ex-cmp-empty" hidden></p>
+              </figure>
+            </div>
+
+            <div class="block">
+              <h3 class="sub-head" id="ex-table-title">Results table</h3>
+              <div class="map-tools">
+                <fieldset class="switch">
+                  <legend class="visually-hidden">Rows to show</legend>
+                  <label><input type="radio" name="ex-table-by" id="ex-table-city" checked><span>One row per city</span></label>
+                  <label><input type="radio" name="ex-table-by" id="ex-table-campus"><span>One row per campus area</span></label>
+                </fieldset>
+              </div>
+              <div id="ex-table"></div>
+              <p class="note" id="ex-table-note" aria-live="polite"></p>
+            </div>
           </div>
         </div>
-        <p class="note" id="ex-price-note" aria-live="polite"></p>
-        <p class="note" id="ex-feature-note"></p>
-
-        <p class="answer" id="ex-summary" aria-live="polite"></p>
-        <div class="empty" id="ex-empty" hidden>
-          <span id="ex-empty-text"></span>
-          <button type="button" class="btn" id="ex-empty-reset">Reset filters</button>
-        </div>
-
-        <h3 class="sub-head">Key numbers</h3>
-        <dl class="keys" id="ex-keys"></dl>
-
-        <h3 class="sub-head" id="ex-map-title">Map</h3>
-        <div class="map-tools">
-          <fieldset class="switch">
-            <legend class="visually-hidden">Markers to show</legend>
-            <label><input type="radio" name="ex-map-mode" id="ex-map-city" checked> Cities</label>
-            <label><input type="radio" name="ex-map-mode" id="ex-map-campus"> Campus areas</label>
-          </fieldset>
-          <button type="button" class="btn" id="ex-map-all">All locations</button>
-        </div>
-        <div class="map" id="ex-map" role="group" aria-labelledby="ex-map-title"></div>
-        <p class="note" id="ex-map-note" aria-live="polite"></p>
-
-        <div class="chart-pair">
-          <figure class="chart-figure">
-            <h3 class="chart-title" id="ex-month-title">Median sale price by month of sale</h3>
-            <p class="chart-sub">Hover or tap a point for the month's median and its number of sales.</p>
-            <div class="chart" id="ex-month-chart" role="img" aria-labelledby="ex-month-title"></div>
-            <p class="empty" id="ex-month-empty" hidden></p>
-          </figure>
-          <figure class="chart-figure">
-            <h3 class="chart-title" id="ex-price-title">Sale prices of the matching sales</h3>
-            <p class="chart-sub" id="ex-price-sub"></p>
-            <div class="chart" id="ex-price-chart" role="img" aria-labelledby="ex-price-title"></div>
-            <p class="empty" id="ex-price-empty" hidden></p>
-          </figure>
-        </div>
-
-        <h3 class="sub-head">Compare two places</h3>
-        <p class="note" id="ex-cmp-note"></p>
-        <div class="controls">
-          <label for="ex-cmp-a">First place
-            <select id="ex-cmp-a"></select>
-          </label>
-          <label for="ex-cmp-b">Second place
-            <select id="ex-cmp-b"></select>
-          </label>
-        </div>
-        <div id="ex-cmp-table" aria-live="polite"></div>
-        <figure class="chart-figure">
-          <h3 class="chart-title" id="ex-cmp-title">Median sale price by month</h3>
-          <p class="chart-sub">A month with no sale in a place leaves a gap in its line.</p>
-          <div class="chart" id="ex-cmp-chart" role="img" aria-labelledby="ex-cmp-title"></div>
-          <p class="empty" id="ex-cmp-empty" hidden></p>
-        </figure>
-
-        <h3 class="sub-head" id="ex-table-title">Results table</h3>
-        <div class="map-tools">
-          <fieldset class="switch">
-            <legend class="visually-hidden">Rows to show</legend>
-            <label><input type="radio" name="ex-table-by" id="ex-table-city" checked> One row per city</label>
-            <label><input type="radio" name="ex-table-by" id="ex-table-campus"> One row per campus area</label>
-          </fieldset>
-        </div>
-        <div id="ex-table"></div>
-        <p class="note" id="ex-table-note" aria-live="polite"></p>
       </section>
 
       <section class="question" id="q1">
@@ -168,13 +202,13 @@
         <p class="scope" id="q1-scope"></p>
         <div class="answer" id="q1-answer"></div>
         <figure class="chart-figure">
-          <h3 class="chart-title" id="q1-title">Median sale price by city</h3>
+          <h4 class="chart-title" id="q1-title">Median sale price by city</h4>
           <p class="chart-sub" id="q1-sub">The city with the highest median is in the accent color.</p>
           <div class="chart" id="q1-chart" role="img" aria-labelledby="q1-title"></div>
           <p class="empty" id="q1-empty" hidden></p>
         </figure>
-        <details>
-          <summary>Table of values</summary>
+        <details class="values">
+          <summary><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Table of values</summary>
           <div id="q1-table"></div>
         </details>
       </section>
@@ -184,13 +218,13 @@
         <p class="scope" id="q2-scope"></p>
         <div class="answer" id="q2-answer"></div>
         <figure class="chart-figure">
-          <h3 class="chart-title" id="q2-title">Mean and median sale price by city, all rows</h3>
+          <h4 class="chart-title" id="q2-title">Mean and median sale price by city, all rows</h4>
           <p class="chart-sub" id="q2-sub">Cities are sorted by the gap. The label is the gap as a percent of the median.</p>
           <div class="chart" id="q2-chart" role="img" aria-labelledby="q2-title"></div>
           <p class="empty" id="q2-empty" hidden></p>
         </figure>
-        <details>
-          <summary>Table of values</summary>
+        <details class="values">
+          <summary><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Table of values</summary>
           <div id="q2-table"></div>
         </details>
       </section>
@@ -200,13 +234,13 @@
         <p class="scope" id="q3-scope"></p>
         <div class="answer" id="q3-answer"></div>
         <figure class="chart-figure">
-          <h3 class="chart-title" id="q3-title">Rank by mean sale price: all rows against valid prices only</h3>
+          <h4 class="chart-title" id="q3-title">Rank by mean sale price: all rows against valid prices only</h4>
           <p class="chart-sub" id="q3-sub">Cities that change rank are in color and labelled with the number of positions.</p>
           <div class="chart" id="q3-chart" role="img" aria-labelledby="q3-title"></div>
           <p class="empty" id="q3-empty" hidden></p>
         </figure>
-        <details>
-          <summary>Table of values</summary>
+        <details class="values">
+          <summary><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Table of values</summary>
           <div id="q3-table"></div>
         </details>
       </section>
@@ -216,13 +250,13 @@
         <p class="scope" id="q4-scope"></p>
         <div class="answer" id="q4-answer"></div>
         <figure class="chart-figure">
-          <h3 class="chart-title" id="q4-title">Percent change in median sale price, 2024 to 2025, by campus area</h3>
+          <h4 class="chart-title" id="q4-title">Percent change in median sale price, 2024 to 2025, by campus area</h4>
           <p class="chart-sub" id="q4-sub">Increases and decreases are in different colors. The largest increase is the solid bar.</p>
           <div class="chart" id="q4-chart" role="img" aria-labelledby="q4-title"></div>
           <p class="empty" id="q4-empty" hidden></p>
         </figure>
-        <details>
-          <summary>Table of values</summary>
+        <details class="values">
+          <summary><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Table of values</summary>
           <div id="q4-table"></div>
         </details>
       </section>
@@ -232,13 +266,13 @@
         <p class="scope" id="q5-scope"></p>
         <div class="answer" id="q5-answer"></div>
         <figure class="chart-figure">
-          <h3 class="chart-title" id="q5-title">Median days on market by campus area</h3>
+          <h4 class="chart-title" id="q5-title">Median days on market by campus area</h4>
           <p class="chart-sub" id="q5-sub">The slowest area is in the accent color and the fastest in the second color.</p>
           <div class="chart" id="q5-chart" role="img" aria-labelledby="q5-title"></div>
           <p class="empty" id="q5-empty" hidden></p>
         </figure>
-        <details>
-          <summary>Table of values</summary>
+        <details class="values">
+          <summary><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Table of values</summary>
           <div id="q5-table"></div>
         </details>
       </section>
@@ -248,13 +282,13 @@
         <p class="scope" id="q6-scope"></p>
         <div class="answer" id="q6-answer"></div>
         <figure class="chart-figure">
-          <h3 class="chart-title" id="q6-title">Annual property tax as a percent of sale price, by campus area</h3>
+          <h4 class="chart-title" id="q6-title">Annual property tax as a percent of sale price, by campus area</h4>
           <p class="chart-sub" id="q6-sub">The highest is in the accent color and the lowest in the second color.</p>
           <div class="chart" id="q6-chart" role="img" aria-labelledby="q6-title"></div>
           <p class="empty" id="q6-empty" hidden></p>
         </figure>
-        <details>
-          <summary>Table of values</summary>
+        <details class="values">
+          <summary><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Table of values</summary>
           <div id="q6-table"></div>
         </details>
       </section>
@@ -262,20 +296,20 @@
       <section class="question" id="q7">
         <h2><span class="q-label">Q7</span>For a chosen number of bedrooms, which city has the lowest median sale price?</h2>
         <p class="scope" id="q7-scope"></p>
-        <div class="controls">
+        <div class="controls control-bar">
           <label for="q7-beds">Bedrooms (exactly)
             <input type="number" id="q7-beds" class="narrow" min="1" step="1" value="3" inputmode="numeric">
           </label>
         </div>
         <div class="answer" id="q7-answer" aria-live="polite"></div>
         <figure class="chart-figure">
-          <h3 class="chart-title" id="q7-title">Median sale price by city</h3>
+          <h4 class="chart-title" id="q7-title">Median sale price by city</h4>
           <p class="chart-sub" id="q7-sub">Each bar is labelled with the median and the number of sales. The lowest median is in the accent color.</p>
           <div class="chart" id="q7-chart" role="img" aria-labelledby="q7-title"></div>
           <p class="empty" id="q7-empty" hidden></p>
         </figure>
-        <details>
-          <summary>Table of values</summary>
+        <details class="values">
+          <summary><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Table of values</summary>
           <div id="q7-table"></div>
         </details>
       </section>
@@ -283,7 +317,7 @@
       <section class="question" id="q8">
         <h2><span class="q-label">Q8</span>For a chosen price range, which city has the shortest median days on market?</h2>
         <p class="scope" id="q8-scope"></p>
-        <div class="controls">
+        <div class="controls control-bar">
           <label for="q8-min">Minimum price ($)
             <input type="number" id="q8-min" min="0" step="1000" value="200000" inputmode="numeric">
           </label>
@@ -293,13 +327,13 @@
         </div>
         <div class="answer" id="q8-answer" aria-live="polite"></div>
         <figure class="chart-figure">
-          <h3 class="chart-title" id="q8-title">Median days on market by city</h3>
+          <h4 class="chart-title" id="q8-title">Median days on market by city</h4>
           <p class="chart-sub" id="q8-sub">Each bar is labelled with the median and the number of sales used. The shortest is in the accent color.</p>
           <div class="chart" id="q8-chart" role="img" aria-labelledby="q8-title"></div>
           <p class="empty" id="q8-empty" hidden></p>
         </figure>
-        <details>
-          <summary>Table of values</summary>
+        <details class="values">
+          <summary><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Table of values</summary>
           <div id="q8-table"></div>
         </details>
       </section>
@@ -307,7 +341,7 @@
       <section class="question" id="q9">
         <h2><span class="q-label">Q9</span>For a chosen city and year, how many sales were recorded in each month?</h2>
         <p class="scope" id="q9-scope"></p>
-        <div class="controls">
+        <div class="controls control-bar">
           <label for="q9-city">City
             <select id="q9-city"></select>
           </label>
@@ -317,13 +351,13 @@
         </div>
         <div class="answer" id="q9-answer" aria-live="polite"></div>
         <figure class="chart-figure">
-          <h3 class="chart-title" id="q9-title">Sales recorded each month</h3>
+          <h4 class="chart-title" id="q9-title">Sales recorded each month</h4>
           <p class="chart-sub" id="q9-sub">The month with the most sales is in the accent color.</p>
           <div class="chart" id="q9-chart" role="img" aria-labelledby="q9-title"></div>
           <p class="empty" id="q9-empty" hidden></p>
         </figure>
-        <details>
-          <summary>Table of values</summary>
+        <details class="values">
+          <summary><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Table of values</summary>
           <div id="q9-table"></div>
         </details>
       </section>
@@ -331,7 +365,7 @@
       <section class="question" id="q10">
         <h2><span class="q-label">Q10</span>For a chosen campus area, budget and bedroom minimum, how far from campus are the homes?</h2>
         <p class="scope" id="q10-scope"></p>
-        <div class="controls">
+        <div class="controls control-bar">
           <label for="q10-campus">Campus area
             <select id="q10-campus"></select>
           </label>
@@ -344,13 +378,13 @@
         </div>
         <div class="answer" id="q10-answer" aria-live="polite"></div>
         <figure class="chart-figure">
-          <h3 class="chart-title" id="q10-title">Distance to campus of the matching sales</h3>
+          <h4 class="chart-title" id="q10-title">Distance to campus of the matching sales</h4>
           <p class="chart-sub" id="q10-sub"></p>
           <div class="chart" id="q10-chart" role="img" aria-labelledby="q10-title"></div>
           <p class="empty" id="q10-empty" hidden></p>
         </figure>
-        <details>
-          <summary>Table of values</summary>
+        <details class="values">
+          <summary><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Table of values</summary>
           <div id="q10-table"></div>
         </details>
       </section>
@@ -445,6 +479,7 @@
   <script src="js/insights.js"></script>
   <script src="js/methods.js"></script>
   <script src="js/url.js"></script>
+  <script src="js/nav.js"></script>
   <script>App.start();</script>
 </body>
 </html>

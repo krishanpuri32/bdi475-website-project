@@ -13,7 +13,11 @@
 
   // Each part of the section (controls, key numbers, a chart, the map...) adds a function that redraws it.
   Explore.addPart = function (fn) { parts.push(fn); };
-  Explore.render = function () { if (App.ds) parts.forEach(function (fn) { fn(); }); };
+  Explore.render = function () {
+    if (!App.ds) return;
+    parts.forEach(function (fn) { fn(); });
+    App.markOverflow();
+  };
   // Row numbers that match the filters, worked out once per change.
   Explore.rows = function () {
     if (!cache) cache = Compute.filterRows(App.ds, Explore.state);
@@ -149,6 +153,7 @@
     $("ex-summary").innerHTML = App.strong(fmt.sales(rows.length)) + (words.length
       ? " match these filters: " + esc(words.join(" · ")) + "."
       : " with no filter set.");
+    $("ex-filter-count").textContent = words.length ? words.length + " set" : "none set";
     var notes = [];
     if (s.priceMin !== null && s.priceMax !== null && s.priceMin > s.priceMax) notes.push("The minimum price is above the maximum price.");
     if ((s.priceMin !== null && s.priceMin < f.priceMin) || (s.priceMax !== null && s.priceMax > f.priceMax)) {

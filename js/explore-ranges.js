@@ -44,7 +44,7 @@
       "</div>" +
       '<p class="range-read" id="' + id + '-read"></p>' +
       '<p class="note range-note" id="' + id + '-note" aria-live="polite"></p>';
-    $("ex-ranges").appendChild(box);
+    $("ex-range-" + r.key).appendChild(box);
 
     var lo = $(id + "-lo"), hi = $(id + "-hi");
     var setNote = function (text) { r.note = text || ""; };

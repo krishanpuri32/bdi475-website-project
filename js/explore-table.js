@@ -80,7 +80,7 @@
     }).join("");
     var current = COLUMNS.filter(function (c) { return c.key === s.key; })[0];
     $("ex-table").innerHTML = '<div class="table-scroll table-box" tabindex="0" role="region" aria-label="Results table"><table class="sortable">' +
-      "<thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table></div>";
+      "<thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table></div>" + App.scrollHint;
     var none = rows.filter(function (r) { return r.sales === 0; }).length;
     $("ex-table-note").textContent = "Sorted by " + headText(current).toLowerCase() + ", " +
       (s.dir === "asc" ? (current.text ? "A to Z" : "lowest first") : (current.text ? "Z to A" : "highest first")) +
