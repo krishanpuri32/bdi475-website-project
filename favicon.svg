@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Site mark: a house on the navy of the palette, with a gold bar for "the answer".
+       A favicon cannot read the stylesheet, so the two palette colors are repeated here. -->
+  <rect width="32" height="32" rx="6" fill="#1d4e89"/>
+  <path d="M16 6 5.5 15h3v10.5h15V15h3z" fill="#ffffff"/>
+  <rect x="12" y="17" width="3" height="8.5" fill="#1d4e89"/>
+  <rect x="17" y="13.5" width="3" height="12" fill="#b45309"/>
+</svg>

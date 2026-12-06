@@ -29,6 +29,22 @@
     });
   }
 
+  // The toggle button in the header, on whichever page has one.
+  function bindToggle() {
+    var btn = document.getElementById("theme-toggle"), text = document.getElementById("theme-toggle-text");
+    if (!btn) return;
+    var label = function () {
+      var dark = window.Theme.current() === "dark";
+      btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      if (text) text.textContent = dark ? "Light mode" : "Dark mode";
+    };
+    btn.addEventListener("click", function () { window.Theme.set(window.Theme.current() === "dark" ? "light" : "dark"); });
+    listeners.push(label);
+    label();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindToggle);
+  else bindToggle();
+
   window.Theme = {
     current: function () { return document.documentElement.getAttribute("data-theme"); },
     chosen: function () { return chosen; },

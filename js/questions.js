@@ -88,13 +88,16 @@
                      style: { stroke: isTop ? t.accent : t.bar, lineWidth: isTop ? 4 : 3 } };
           }
         },
+        // Quiet marks for every city; the answer's two points are in the accent color.
         { type: "scatter", name: "Median", z: 2, symbolSize: 11, cursor: "default",
-          itemStyle: { color: t.surface, borderColor: t.accent2, borderWidth: 2.5 },
-          data: rows.map(function (x, i) { return [x.median, i]; }) },
-        { type: "scatter", name: "Mean", z: 3, symbolSize: 12, cursor: "default",
-          itemStyle: { color: t.accent2 },
+          itemStyle: { color: t.surface, borderColor: t.bar, borderWidth: 2.5 },
           data: rows.map(function (x, i) {
-            return { value: [x.mean, i],
+            return { value: [x.median, i], itemStyle: { borderColor: has(top, x) ? t.accent : t.bar } };
+          }) },
+        { type: "scatter", name: "Mean", z: 3, symbolSize: 12, cursor: "default",
+          itemStyle: { color: t.bar },
+          data: rows.map(function (x, i) {
+            return { value: [x.mean, i], itemStyle: { color: has(top, x) ? t.accent : t.bar },
                      label: { position: x.mean >= x.median ? "right" : "left", fontWeight: has(top, x) ? 700 : 400,
                               color: has(top, x) ? t.accent : t.text } };
           }),

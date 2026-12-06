@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>College-Town Home Sales: Ten Questions, Answered From the Data</title>
+  <title>College-Town Home Sales | Ten questions answered from the data</title>
   <meta name="description" content="An analysis of home sales around university campuses in US college towns, with ten questions answered from the data.">
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script src="js/theme.js"></script>
   <!-- Fonts: DM Sans and DM Serif Display (open source, SIL Open Font License), the Google Fonts
        files as packaged by Fontsource, at a fixed version with integrity hashes. Both use font-display: swap. -->
@@ -19,7 +19,7 @@
         integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#main">Skip to the report</a>
   <header class="site-header">
     <div class="wrap header-row">
@@ -62,7 +62,14 @@
       <p id="intro-rule"></p>
     </section>
 
-    <p id="loading" class="status" role="status">Loading the home sales data…</p>
+    <div id="loading" class="status" role="status">
+      <p class="loading-text"><span class="spinner" aria-hidden="true"></span>Loading the home sales data…</p>
+      <!-- A quiet outline of the first section, so the page keeps its shape while the data arrives. -->
+      <div class="skeleton" aria-hidden="true">
+        <span class="sk sk-title"></span><span class="sk sk-line"></span><span class="sk sk-line sk-short"></span>
+        <span class="sk sk-block"></span>
+      </div>
+    </div>
 
     <div id="report" hidden>
       <section class="question explore" id="explore">
@@ -455,8 +462,13 @@
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">
-      <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+    <div class="wrap footer-row">
+      <p class="footer-cite"><strong>Data.</strong> College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+      <ul class="footer-links">
+        <li><a href="#methods">Data and methods</a></li>
+        <li><a href="https://github.com/krishanpuri32/bdi475-website-project">Code and session record on GitHub</a></li>
+        <li><a href="#top">Back to top</a></li>
+      </ul>
     </div>
   </footer>
 

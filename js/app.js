@@ -124,13 +124,26 @@
     var t = App.theme();
     var chart = charts[id] || (charts[id] = echarts.init(el));
     option.textStyle = { fontFamily: t.font, color: t.text };
+    // No movement for readers who have asked their device for less of it.
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    option.animation = !still;
     option.animationDuration = 300;
     option.animationDurationUpdate = 300;
+    // Tooltips look like the site's own panels: same font, surface, border and corner.
+    var tip = option.tooltip || {};
     option.tooltip = Object.assign({
-      backgroundColor: t.surface, borderColor: t.border, borderWidth: 1,
-      textStyle: { color: t.text, fontFamily: t.font, fontSize: 13 },
+      backgroundColor: t.surface, borderColor: t.border, borderWidth: 1, padding: [8, 12],
+      textStyle: { color: t.text, fontFamily: t.font, fontSize: 13, lineHeight: 19 },
+      extraCssText: "border-radius: 8px; box-shadow: 0 4px 16px color-mix(in srgb, var(--text) 16%, transparent);",
       confine: true
-    }, option.tooltip || {});
+    }, tip);
+    option.tooltip.axisPointer = Object.assign({
+      lineStyle: { color: t.muted, width: 1 }, shadowStyle: { color: t.muted, opacity: 0.12 }
+    }, tip.axisPointer || {});
+    if (option.legend) {
+      option.legend = Object.assign({ itemWidth: 18, itemHeight: 10 }, option.legend);
+      option.legend.textStyle = Object.assign({ color: t.text, fontSize: 12.5 }, option.legend.textStyle || {});
+    }
     chart.resize();
     chart.setOption(option, true);
   };
@@ -302,21 +315,11 @@
     });
   };
 
-  // ---------- light and dark toggle (the theme itself is set by js/theme.js) ----------
+  // ---------- light and dark (the theme and its button are handled by js/theme.js) ----------
+  // Charts and the map read their colors when they draw, so a change of theme redraws them,
+  // and the page address records the choice.
   App.onReady(function () {
-    var btn = $("theme-toggle");
-    var label = function () {
-      var dark = Theme.current() === "dark";
-      btn.setAttribute("aria-pressed", dark ? "true" : "false");
-      $("theme-toggle-text").textContent = dark ? "Light mode" : "Dark mode";
-    };
-    btn.addEventListener("click", function () {
-      Theme.set(Theme.current() === "dark" ? "light" : "dark");
-      App.stateChanged();
-    });
-    // Charts and the map read their colors when they draw, so a change of theme redraws them.
-    Theme.onChange(function () { label(); App.renderAll(); });
-    label();
+    Theme.onChange(function () { App.renderAll(); App.stateChanged(); });
   });
 
   // ---------- intro ----------

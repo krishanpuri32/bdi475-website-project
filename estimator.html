@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>College-town home price estimator</title>
-  <link rel="icon" href="data:,">
+  <title>Price estimator | College-Town Home Sales</title>
+  <meta name="description" content="An estimated sale price and a likely range for a home in one of the college towns in the data.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script src="js/theme.js"></script>
   <!-- Fonts: DM Sans and DM Serif Display (open source, SIL Open Font License), the Google Fonts
        files as packaged by Fontsource, at a fixed version with integrity hashes. Both use font-display: swap. -->
@@ -14,30 +15,38 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-serif-display@5.2.8/400.css"
         integrity="sha384-sZhpmIyoKF9yq9rLGityLUIoJcwjW5hK91ukfGSaPiNrXOMHzTwo6IU+DzjpnjYa" crossorigin="anonymous">
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    /* Layout for this page only. Colors and fonts come from css/style.css. */
-    body { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem; }
-    h1 { font-size: var(--fs-h2); }
-    h2 { font-size: var(--fs-h3); margin-top: 2rem; }
-    form { display: grid; grid-template-columns: max-content 1fr; gap: 0.6rem 1rem; align-items: center; font-size: var(--fs-small); }
-    form label { font-weight: 600; }
-    form button { grid-column: 1 / -1; justify-self: start; }
-    form input, form select { font-size: var(--fs-small); padding: 0.35rem 0.5rem; max-width: 14rem; border: 1px solid var(--control-border); border-radius: 4px; background: var(--surface); color: var(--text); }
-    #result { margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
-    #estimate { font-size: 2rem; font-weight: 600; margin: 0.25rem 0; color: var(--accent); font-variant-numeric: tabular-nums; }
-    #range { font-weight: 600; }
-    footer { margin-top: 3rem; font-size: var(--fs-caption); color: var(--text-muted); }
-  </style>
 </head>
-<body>
-  <main>
-    <p class="note"><a href="index.html">&larr; Back to the home sales report</a></p>
+<body id="top" class="estimator-page">
+  <a class="skip-link" href="#main">Skip to the estimator</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <p class="site-title"><a href="index.html">College-Town Home Sales</a></p>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="index.html#explore">Explore</a>
+        <a href="index.html#q1">Questions</a>
+        <a href="index.html#insights">Insights</a>
+        <a href="index.html#methods">Data and methods</a>
+        <a href="estimator.html" aria-current="page">Price estimator</a>
+      </nav>
+      <button type="button" class="btn btn-quiet theme-toggle" id="theme-toggle" aria-pressed="false">
+        <svg class="icon icon-moon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.2 1.2a6.8 6.8 0 1 0 8.6 8.6A5.6 5.6 0 0 1 6.2 1.2z"/></svg>
+        <svg class="icon icon-sun" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M8 .8v2.2M8 13v2.2M.8 8H3M13 8h2.2M2.9 2.9l1.6 1.6M11.5 11.5l1.6 1.6M2.9 13.1l1.6-1.6M11.5 4.5l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span id="theme-toggle-text">Dark mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap narrow" id="main">
+    <section class="intro">
     <h1>College-town home price estimator</h1>
     <p>Pick a city and describe a home. The estimate comes from a model fitted to
       <span id="rows-kept">…</span> home sales in 18 college towns, valued as of
       <span class="ref-month">…</span>, the last sale in the data.</p>
+    </section>
 
-    <form id="form">
+    <section class="question">
+    <h2>Describe the home</h2>
+    <form id="form" class="estimator">
       <label for="city">City</label>
       <select id="city" required></select>
 
@@ -56,33 +65,43 @@
       <label for="miles">Miles to campus</label>
       <input id="miles" type="number" required step="0.1">
 
-      <button type="submit" class="btn">Estimate</button>
+      <button type="submit" class="btn btn-primary">Estimate</button>
     </form>
     <p class="note" id="limits"></p>
 
-    <section id="result" hidden>
+    <div id="result" class="result" hidden>
       <div>Estimated sale price as of <span class="ref-month"></span></div>
       <div id="estimate"></div>
       <div>Likely range: <span id="range"></span></div>
       <p class="note" id="range-note"></p>
+    </div>
     </section>
 
-    <section id="comps" hidden>
+    <section id="comps" class="question" hidden>
       <h2>Most similar homes that sold in <span id="comps-city"></span></h2>
       <p class="note" id="comps-note"></p>
       <div id="comps-body"></div>
     </section>
 
-    <section id="how">
+    <section id="how" class="question prose">
       <h2>How this works, and how wrong it can be</h2>
       <div id="how-body"><p class="note">Loading…</p></div>
     </section>
 
     <p class="note" id="error" hidden></p>
   </main>
-  <footer>
-    <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p class="footer-cite"><strong>Data.</strong> College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+      <ul class="footer-links">
+        <li><a href="index.html#methods">Data and methods</a></li>
+        <li><a href="https://github.com/krishanpuri32/bdi475-website-project">Code and session record on GitHub</a></li>
+        <li><a href="#top">Back to top</a></li>
+      </ul>
+    </div>
   </footer>
+
+  <script src="js/nav.js"></script>
 
   <script>
     const $ = (id) => document.getElementById(id);
