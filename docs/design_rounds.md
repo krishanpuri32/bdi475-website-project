@@ -60,6 +60,12 @@ The fonts and the navy and gold palette were chosen by Krishan. Everything else 
 - Wording: the two page titles changed to the site name followed by a sentence-case description. Headings, labels, buttons and chart titles were already in sentence case; the site's name, College-Town Home Sales, is the one title-case item.
 - Animation and smooth scrolling are switched off for readers whose device asks for reduced motion. Printing leaves out the header, filters and buttons.
 
+## Round 4: review changes
+
+- **Date:** 2026-12-05
+
+After looking at the live site, Krishan asked for one change: Q3's lines go back to green for a city that moves up and red for one that moves down, as they were before round 1. The label on each line still says the direction and distance in words, so the color is not the only signal.
+
 **Left for a possible round 4.**
 
 - The results table needs sideways scrolling inside its box at every width, because it has eight columns in a column about 780 pixels wide.

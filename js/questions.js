@@ -136,8 +136,8 @@
     $("q3-answer").innerHTML = html;
 
     var series = rows.map(function (x) {
-      // Every city that moves is in the accent color; its label says which way and how far.
-      var color = x.moved ? t.accent : t.bar;
+      // A city that moves up is green and one that moves down is red; its label says the same in words.
+      var color = x.moved > 0 ? t.up : x.moved < 0 ? t.down : t.bar;
       var right = narrow ? String(x.rankValid) + (x.moved ? " (" + moveText(x) + ")" : "")
                          : x.rankValid + "  " + x.name + (x.moved ? " (" + moveText(x) + ")" : "");
       return {
