@@ -34,7 +34,7 @@ The site was written by Claude Code, running Claude Fable 5.2 locally on my comp
 
 It is plain HTML, CSS and JavaScript with no build step. Charts are drawn with Apache ECharts and the map with Leaflet. Those two libraries and the two fonts are loaded from a CDN at a fixed version with an integrity hash. GitHub Pages publishes the repository's files as they are.
 
-The design was improved in three rounds after the first working version, each its own commit. What was weak before each round and what changed is in [`docs/design_rounds.md`](docs/design_rounds.md).
+The design was improved in three rounds after the first working version, each its own commit, and a fourth round made one change after I reviewed the live site. What was weak before each round and what changed is in [`docs/design_rounds.md`](docs/design_rounds.md).
 
 ## How the numbers are checked
 
@@ -64,8 +64,8 @@ I chose the fonts (DM Serif Display for headings, DM Sans for everything else) a
 |---|---|---|
 | Body text is 17px (16px on a phone) with line spacing of 1.45, and running text is held to about 68 characters a line | Body text of 15 to 25 pixels, line spacing of 120 to 145 percent, lines of 45 to 90 characters | Butterick's Practical Typography: [Summary of key rules](https://practicaltypography.com/summary-of-key-rules.html), [Line length](https://practicaltypography.com/line-length.html) |
 | Every gap comes from one scale in steps of 8px. The 4px step used inside small parts is this site's own addition | Sizes, padding and margins in multiples of 8 | Spec.fm, [8-Point Grid](https://spec.fm/specifics/8-pt-grid) |
-| Charts are gray except for the answer (gold) and a second highlighted value (navy), and a color means the same thing in every chart | Gray for less important elements, color kept for what matters, the same color for the same thing | Datawrapper, [What to consider when choosing colors for data visualization](https://www.datawrapper.de/blog/colors) |
-| Highlighted marks are also labelled, and gold and navy differ in lightness as well as hue. Increases and decreases in Q4 carry signed labels | Do not rely on color alone; vary lightness; label directly | Datawrapper, [What to consider when visualizing data for colorblind readers](https://www.datawrapper.de/blog/colorblindness-part2) |
+| Charts are gray except for the answer (gold) and a second highlighted value (navy). Q3 and Q4 use green for up and red for down. A color means the same thing in every chart | Gray for less important elements, color kept for what matters, the same color for the same thing | Datawrapper, [What to consider when choosing colors for data visualization](https://www.datawrapper.de/blog/colors) |
+| Highlighted marks are also labelled, and gold and navy differ in lightness as well as hue. The green and red marks in Q3 and Q4 are also labelled with the direction and the amount | Do not rely on color alone; vary lightness; label directly | Datawrapper, [What to consider when visualizing data for colorblind readers](https://www.datawrapper.de/blog/colorblindness-part2) |
 | Chart labels, tables and controls use the sans-serif face; the serif face is kept for headings | Sans-serif type with lining, tabular numbers for charts and tables | Datawrapper, [Which fonts to use for your charts and tables](https://www.datawrapper.de/blog/fonts-for-data-visualization) |
 | Numbers in tables and key figures line up in columns | Tabular numerals (`font-variant-numeric: tabular-nums`) give every digit the same width | MDN, [font-variant-numeric](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-numeric) |
 | Every text and background pair measures at least 4.73 to 1, in light and dark | At least 4.5 to 1 for body text | W3C, [Understanding 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) |

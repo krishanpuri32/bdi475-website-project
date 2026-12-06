@@ -1,6 +1,6 @@
 # Design rounds
 
-The site was first built to work (sessions S4 and S5), with only the styling its features needed. It was then improved in three design rounds, each its own commit. Before each round the page was screenshotted at 1280, 768 and 375 pixels wide in light and dark mode, and the weakest things were written down and fixed. No number, answer or calculation changed in any round: the number check and a word-for-word comparison of the ten written answers were rerun after each one.
+The site was first built to work (sessions S4 and S5), with only the styling its features needed. It was then improved in three design rounds, each its own commit, and a fourth round made one change after Krishan reviewed the live site. Before each round the page was screenshotted at 1280, 768 and 375 pixels wide in light and dark mode, and the weakest things were written down and fixed. No number, answer or calculation changed in any round: the number check and a word-for-word comparison of the ten written answers were rerun after each one.
 
 The fonts and the navy and gold palette were chosen by Krishan. Everything else follows a common web convention; the README lists each one with its source under "Design choices and why".
 
@@ -63,10 +63,11 @@ The fonts and the navy and gold palette were chosen by Krishan. Everything else 
 ## Round 4: review changes
 
 - **Date:** 2026-12-05
+- **Commit:** `bf94637`, "Design round 4: Q3 lines back to green for up and red for down"
 
 After looking at the live site, Krishan asked for one change: Q3's lines go back to green for a city that moves up and red for one that moves down, as they were before round 1. The label on each line still says the direction and distance in words, so the color is not the only signal.
 
-**Left for a possible round 4.**
+**Left as it is.** These four points were noted at the end of round 3. Krishan reviewed them with the live site and accepted them as they are.
 
 - The results table needs sideways scrolling inside its box at every width, because it has eight columns in a column about 780 pixels wide.
 - On a phone the theme toggle scrolls away with the site title; only the links stay at the top.
